@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAP — Tarificateur VIVIUM Building · Pack BE STRONGER</title>
+<script src="tarificateur-vivium-building.config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.0/jspdf.plugin.autotable.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --navy: #2D4A6F;
+  --navy-dark: #1f3552;
+  --blue: #7FB3D8;
+  --blue-soft: #e8f1f8;
+  --accent: #ed8936;
+  --accent-hover: #dd6b20;
+  --bg: #f5f7fa;
+  --card: #ffffff;
+  --text: #2d3748;
+  --text-muted: #718096;
+  --border: #e2e8f0;
+  --green: #22c55e;
+  --green-soft: #dcfce7;
+  --red: #ef4444;
+  --red-soft: #fee2e2;
+  --yellow: #eab308;
+  --yellow-soft: #fef3c7;
+  --shadow: 0 4px 24px rgba(45, 74, 111, 0.08);
+  --shadow-lg: 0 10px 40px rgba(45, 74, 111, 0.15);
+  --radius: 12px;
+  --radius-lg: 16px;
+}
+body {
+  font-family: 'Montserrat', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+.wrap { max-width: 980px; margin: 0 auto; padding: 24px 20px 80px; }
+
+/* Header */
+.header {
+  background: white;
+  border-radius: var(--radius-lg);
+  padding: 24px 32px;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.header-title h1 {
+  color: var(--navy);
+  font-size: 1.35rem;
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+.header-title .subtitle {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+.badge {
+  display: inline-block;
+  background: var(--blue-soft);
+  color: var(--navy);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-left: 8px;
+}
+.badge-accent { background: var(--accent); color: white; }
+.badge-green { background: var(--green-soft); color: #166534; }
+.badge-red { background: var(--red-soft); color: #991b1b; }
+.badge-yellow { background: var(--yellow-soft); color: #854d0e; }
+
+/* Progress */
+.progress {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding: 16px 24px;
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  position: relative;
+}
+.progress::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 40px;
+  right: 40px;
+  height: 2px;
+  background: var(--border);
+  z-index: 0;
+}
+.step-dot {
+  position: relative;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: white;
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  transition: all 0.2s;
+}
+.step-dot.active { border-color: var(--accent); color: var(--accent); background: white; }
+.step-dot.done { background: var(--accent); color: white; border-color: var(--accent); }
+
+/* Card */
+.card {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+}
+.card h2 {
+  color: var(--navy);
+  font-size: 1.25rem;
+  margin-bottom: 8px;
+}
+.card .card-intro {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 24px;
+}
+
+/* Hero cards (accueil) */
+.hero-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+.hero-card {
+  background: var(--blue-soft);
+  border-radius: var(--radius);
+  padding: 20px;
+  border-left: 4px solid var(--navy);
+}
+.hero-card h3 {
+  color: var(--navy);
+  font-size: 0.95rem;
+  margin-bottom: 8px;
+}
+.hero-card p { color: var(--text); font-size: 0.85rem; }
+
+/* Form */
+.field { margin-bottom: 18px; }
+.field label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 6px;
+}
+.field .hint {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.field input[type="text"],
+.field input[type="number"],
+.field input[type="email"],
+.field textarea,
+.field select {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  background: white;
+  color: var(--text);
+  transition: border-color 0.2s;
+}
+.field input:focus, .field textarea:focus, .field select:focus {
+  outline: none;
+  border-color: var(--blue);
+}
+.field textarea { resize: vertical; min-height: 70px; }
+
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+
+.checkbox-list .check-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.checkbox-list .check-item:hover { border-color: var(--blue); }
+.checkbox-list .check-item.checked {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+.checkbox-list input[type="checkbox"] {
+  margin-right: 12px;
+  margin-top: 3px;
+  accent-color: var(--accent);
+  width: 18px; height: 18px;
+  flex-shrink: 0;
+}
+.checkbox-list .check-item span { font-size: 0.88rem; }
+
+/* Buttons */
+.btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.btn-primary {
+  background: var(--accent);
+  color: white;
+}
+.btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn-secondary {
+  background: white;
+  color: var(--navy);
+  border: 1.5px solid var(--border);
+}
+.btn-secondary:hover { border-color: var(--navy); }
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+}
+.btn-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+/* Alerts */
+.alert {
+  padding: 14px 18px;
+  border-radius: 10px;
+  margin: 16px 0;
+  font-size: 0.88rem;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.alert-error { background: var(--red-soft); color: #991b1b; border-left: 4px solid var(--red); }
+.alert-warn { background: var(--yellow-soft); color: #854d0e; border-left: 4px solid var(--yellow); }
+.alert-info { background: var(--blue-soft); color: var(--navy); border-left: 4px solid var(--blue); }
+.alert-success { background: var(--green-soft); color: #166534; border-left: 4px solid var(--green); }
+.alert-icon { font-size: 1.2rem; flex-shrink: 0; }
+
+/* Result big */
+.result-big {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+  color: white;
+  padding: 28px;
+  border-radius: var(--radius);
+  text-align: center;
+  margin: 20px 0;
+}
+.result-big .label {
+  font-size: 0.85rem;
+  opacity: 0.9;
+  margin-bottom: 4px;
+}
+.result-big .value {
+  font-size: 2.2rem;
+  font-weight: 700;
+}
+.result-big .sub {
+  font-size: 0.8rem;
+  opacity: 0.8;
+  margin-top: 6px;
+}
+
+/* Toggle card */
+.toggle-card {
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+  transition: all 0.2s;
+}
+.toggle-card.active {
+  border-color: var(--accent);
+  background: #fff8f1;
+}
+.toggle-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0;
+  cursor: pointer;
+}
+.toggle-header h3 {
+  color: var(--navy);
+  font-size: 1rem;
+}
+.toggle-header .tag {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-left: 8px;
+}
+.toggle-body { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+.toggle-card:not(.active) .toggle-body { display: none; }
+.switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  background: var(--border);
+  border-radius: 12px;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+  transition: transform 0.2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.toggle-card.active .switch { background: var(--accent); }
+.toggle-card.active .switch::after { transform: translateX(20px); }
+
+/* Recap table */
+.recap-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+}
+.recap-table th {
+  background: var(--blue-soft);
+  color: var(--navy);
+  padding: 12px;
+  text-align: left;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.recap-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+.recap-table tr.total {
+  background: var(--navy);
+  color: white;
+  font-weight: 700;
+}
+.recap-table tr.total td { border: none; padding: 16px 12px; }
+
+.method-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.method-tab {
+  flex: 1;
+  min-width: 200px;
+  padding: 14px;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+  transition: all 0.15s;
+}
+.method-tab.active {
+  background: var(--blue-soft);
+  border-color: var(--navy);
+  color: var(--navy);
+}
+
+.info-box {
+  background: var(--blue-soft);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin: 16px 0;
+  font-size: 0.85rem;
+  color: var(--navy);
+}
+.drop-zone {
+  border: 2px dashed var(--blue);
+  border-radius: var(--radius);
+  background: var(--blue-soft);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.drop-zone:hover, .drop-zone.dragover {
+  background: #d6e8f4;
+  border-color: var(--navy);
+}
+.file-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+}
+.file-chip .file-info { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.file-chip .file-name { font-weight: 600; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file-chip .file-size { color: var(--text-muted); font-size: 0.75rem; flex-shrink: 0; }
+.file-chip .file-remove {
+  background: none; border: none; color: var(--red); cursor: pointer;
+  font-size: 1.2rem; padding: 4px 8px; border-radius: 6px;
+}
+.file-chip .file-remove:hover { background: var(--red-soft); }
+.hidden { display: none !important; }
+.footer-note {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  padding: 20px;
+}
+@media (max-width: 640px) {
+  .header { padding: 18px; }
+  .card { padding: 20px; }
+  .result-big .value { font-size: 1.6rem; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div style="display:flex; align-items:center; gap:16px;">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" width="180" height="42">
+        <g fill="#2D4A6F">
+          <path d="M0,15 L0,105 L45,105 C72,105 90,85 90,60 C90,35 72,15 45,15 Z M18,30 L43,30 C62,30 72,42 72,60 C72,78 62,90 43,90 L18,90 Z"/>
+          <path d="M100,105 L138,15 L156,15 L194,105 L175,105 L167,85 L127,85 L119,105 Z M133,70 L161,70 L147,32 Z"/>
+          <path d="M205,15 L205,105 L223,105 L223,70 L255,70 C277,70 290,57 290,42.5 C290,28 277,15 255,15 Z M223,30 L253,30 C267,30 272,36 272,42.5 C272,49 267,55 253,55 L223,55 Z"/>
+        </g>
+        <text x="305" y="40" font-family="Montserrat, Arial, sans-serif" font-size="16" font-weight="700" fill="#2D4A6F">Degauquier &amp; Partners</text>
+        <line x1="305" y1="52" x2="480" y2="52" stroke="#7FB3D8" stroke-width="1"/>
+        <text x="305" y="72" font-family="Montserrat, Arial, sans-serif" font-size="15" fill="#7FB3D8">Assurances - Crédits</text>
+      </svg>
+      <div class="header-title">
+        <h1>Tarificateur VIVIUM Building</h1>
+        <div class="subtitle">Pack Immo · Accord spécial BE STRONGER <span class="badge" id="cfgVersion">v—</span></div>
+      </div>
+    </div>
+    <div>
+      <span class="badge badge-accent">Flotte <span id="cfgFlotte">—</span></span>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress" id="progressBar">
+    <div class="step-dot" data-step="0">1</div>
+    <div class="step-dot" data-step="1">2</div>
+    <div class="step-dot" data-step="2">3</div>
+    <div class="step-dot" data-step="3">4</div>
+    <div class="step-dot" data-step="4">5</div>
+    <div class="step-dot" data-step="5">6</div>
+  </div>
+
+  <!-- ============ ÉCRAN 0 — ACCUEIL ============ -->
+  <div class="card step" data-step="0">
+    <h2>Bienvenue sur le tarificateur VIVIUM Building</h2>
+    <div class="card-intro">
+      Outil de pré-vente pour le pack Immo négocié par DAP au sein de la coalition BE STRONGER.
+      Tarifez en moins de 3 minutes pendant un appel client — la souscription officielle se fait
+      ensuite via Connect Value.
+    </div>
+
+    <div class="hero-grid">
+      <div class="hero-card">
+        <h3>Pour qui ?</h3>
+        <p>Buildings ≥ 4 entités, capital &gt; 500 k€, matériaux incombustibles, S/P &lt; 30 %.</p>
+      </div>
+      <div class="hero-card">
+        <h3>Quels produits ?</h3>
+        <p>Incendie building · RC copropriété · Accidents vie privée · Protection juridique.</p>
+      </div>
+      <div class="hero-card">
+        <h3>Pourquoi ?</h3>
+        <p>Activer facilement l'accord BE STRONGER et contribuer à la cible de production DAP.</p>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Nom du courtier DAP</label>
+      <input type="text" id="courtierNom" placeholder="Ex: Ihsane Fettache">
+      <span class="hint">Pour le reporting interne BE STRONGER.</span>
+    </div>
+
+    <div class="btn-nav">
+      <div></div>
+      <button class="btn btn-primary" onclick="next()">Commencer une tarification →</button>
+    </div>
+  </div>
+
+  <!-- ============ ÉCRAN 1 — ÉLIGIBILITÉ ============ -->
+  <div class="card step hidden" data-step="1">
+    <h2>Étape 1 — Éligibilité BE STRONGER</h2>
+    <div class="card-intro">Toutes les conditions ci-dessous doivent être remplies. Sinon, le risque est hors accord et doit être consulté directement chez VIVIUM.</div>
+
+    <div class="row">
+      <div class="field">
+        <label>Adresse du risque</label>
+        <input type="text" id="adresseRisque" placeholder="Rue, numéro, ville">
+      </div>
+      <div class="field">
+        <label>Nom du preneur (ACP ou personne)</label>
+        <input type="text" id="preneurNom" placeholder="Ex: ACP Résidence Les Tilleuls">
+      </div>
+    </div>
+
+    <div class="checkbox-list" id="eligibilityChecks">
+      <!-- Injected by JS -->
+    </div>
+
+    <div id="eligibilityResult"></div>
+
+    <div class="btn-nav">
+      <button class="btn btn-secondary" onclick="prev()">← Retour</button>
+      <button class="btn btn-primary" id="btnNextElig" onclick="checkEligibility()">Vérifier et continuer →</button>
+    </div>
+  </div>
+
+  <!-- ============ ÉCRAN 2 — CAPITAL BÂTIMENT ============ -->
+  <div class="card step hidden" data-step="2">
+    <h2>Étape 2 — Capital bâtiment à assurer</h2>
+    <div class="card-intro">Trois méthodes pour déterminer le capital. En cas de doute, préférez la grille BE STRONGER.</div>
+
+    <div class="method-tabs">
+      <div class="method-tab active" data-method="direct" onclick="setCapitalMethod('direct')">Saisie directe</div>
+      <div class="method-tab" data-method="grille" onclick="setCapitalMethod('grille')">Grille BE STRONGER</div>
+      <div class="method-tab" data-method="import" onclick="setCapitalMethod('import')">Autre compagnie / expertise</div>
+    </div>
+
+    <div id="method-direct" class="method-body">
+      <div class="field">
+        <label>Capital bâtiment (€)</label>
+        <input type="number" id="capitalDirect" placeholder="Ex: 1 200 000" oninput="updateCapital()">
+        <span class="hint">Montant total à assurer en valeur à l'état neuf, TVA non déductible comprise.</span>
+      </div>
+    </div>
+
+    <div id="method-grille" class="method-body hidden">
+      <div class="row">
+        <div class="field">
+          <label>Superficie totale (m²)</label>
+          <input type="number" id="grSuperficie" placeholder="Ex: 500" oninput="updateGrille()">
+        </div>
+        <div class="field">
+          <label>Indice ABEX</label>
+          <input type="number" id="grAbex" oninput="updateGrille()">
+          <span class="hint">Indice ABEX à la date de l'évaluation.</span>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Type de bâtiment</label>
+          <select id="grType" onchange="updateGrille()">
+            <option value="simple">Bâtiment simple (coef 1,80)</option>
+            <option value="luxueux">Bâtiment luxueux (coef 1,95)</option>
+          </select>
+          <span class="hint">Luxueux = marbre, parquet massif, pierre de taille abondante, finitions haut de gamme.</span>
+        </div>
+        <div class="field">
+          <label>Nombre de façades</label>
+          <select id="grFacades" onchange="updateGrille()">
+            <option value="2">2 façades — coef 1,00</option>
+            <option value="3">3 façades — coef 1,05</option>
+            <option value="4">4 façades (isolé) — coef 1,15</option>
+          </select>
+        </div>
+      </div>
+      <div class="info-box">
+        Formule : Superficie × ABEX × Coef type × Coef façades
+      </div>
+    </div>
+
+    <div id="method-import" class="method-body hidden">
+      <div class="field">
+        <label>Capital fourni par l'autre compagnie / expert (€)</label>
+        <input type="number" id="capitalImport" placeholder="Ex: 1 800 000" oninput="updateCapital()">
+        <span class="hint">La source (Connect Value, autre compagnie, expertise) sera mentionnée dans le devis.</span>
+      </div>
+      <div class="field">
+        <label>Source</label>
+        <select id="importSource">
+          <option value="connect-value">Connect Value (VIVIUM)</option>
+          <option value="autre-compagnie">Autre compagnie (clause 1360 / 1361)</option>
+          <option value="expertise">Expertise / procuration évaluation (clause 1311)</option>
+          <option value="premier-risque">Premier risque (clause 1348)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="result-big">
+      <div class="label">Capital à assurer</div>
+      <div class="value" id="capitalDisplay">— €</div>
+      <div class="sub" id="capitalHint">Renseignez une valeur pour continuer</div>
+    </div>
+
+    <div id="capitalWarn"></div>
+
+    <div class="btn-nav">
+      <button class="btn btn-secondary" onclick="prev()">← Retour</button>
+      <button class="btn btn-primary" id="btnNextCapital" onclick="next()" disabled>Continuer →</button>
+    </div>
+  </div>
+
+  <!-- ============ ÉCRAN 3 — CONFIG PROPERTY ============ -->
+  <div class="card step hidden" data-step="3">
+    <h2>Étape 3 — Configuration Incendie Building</h2>
+    <div class="card-intro">Paramétrage du produit Property (cœur du pack).</div>
+
+    <div class="row">
+      <div class="field">
+        <label>Date d'achèvement du bâtiment</label>
+        <input type="number" id="anneeConstruction" placeholder="Ex: 2008" oninput="determineType()">
+        <span class="hint">Année approximative.</span>
+      </div>
+      <div class="field">
+        <label>Rénovation structurelle (élec, toiture, tuyauterie) dans les 10 dernières années ?</label>
+        <select id="renovation" onchange="determineType()">
+          <option value="non">Non</option>
+          <option value="oui">Oui</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>S/P sur 5 dernières années (%)</label>
+        <input type="number" id="spRatio" step="0.1" placeholder="Ex: 12.5" oninput="determineType()">
+        <span class="hint">Ratio sinistres/primes. Doit être &lt; 30 % pour rester dans l'accord.</span>
+      </div>
+      <div class="field">
+        <label>Taux actuel client (‰) — optionnel</label>
+        <input type="number" id="tauxActuel" step="0.01" placeholder="Ex: 0.75" oninput="calcProperty()">
+        <span class="hint">Pour le garde-fou "−15 % max vs. taux actuel".</span>
+      </div>
+    </div>
+
+    <div id="typeDisplay" class="info-box" style="display:none;"></div>
+
+    <h3 style="color:var(--navy); font-size:1rem; margin:24px 0 12px;">📎 Pièces du dossier (en cas de reprise)</h3>
+    <div class="field">
+      <div id="dropZone" class="drop-zone">
+        <div style="text-align:center; padding:24px;">
+          <div style="font-size:2rem; margin-bottom:8px;">📁</div>
+          <div style="font-weight:600; color:var(--navy); margin-bottom:4px;">Déposer les fichiers ici ou cliquer pour parcourir</div>
+          <div style="font-size:0.8rem; color:var(--text-muted);">Copie du contrat actuel, statistiques sinistres 5 ans, expertise existante, etc.</div>
+          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:6px;">PDF, Word, Excel, images — max 10 Mo par fichier</div>
+        </div>
+        <input type="file" id="fileInput" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" style="display:none;">
+      </div>
+      <div id="fileList" style="margin-top:12px;"></div>
+    </div>
+
+    <h3 style="color:var(--navy); font-size:1rem; margin:24px 0 12px;">Options</h3>
+
+    <div class="row">
+      <div class="field">
+        <label>Franchise</label>
+        <select id="optFranchise" onchange="calcProperty()">
+          <option value="normale">Normale</option>
+          <option value="double">× 2 (−5 %)</option>
+          <option value="quintuple">× 5 (−15 %)</option>
+          <option value="anglaise">Anglaise (+5 % conseillé)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Abandon de recours locataires/occupants ?</label>
+        <select id="optAbandon" onchange="calcProperty()">
+          <option value="non">Non</option>
+          <option value="proprietairesMinoritaires">Oui — propriétaires ≤ 50 % des entités (+25 %)</option>
+          <option value="proprietairesMajoritaires">Oui — propriétaires &gt; 50 % des entités (+12,5 %)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="checkbox-list">
+      <label class="check-item" onclick="this.classList.toggle('checked')">
+        <input type="checkbox" id="optBris" onchange="calcProperty()">
+        <span><strong>Bris de machine</strong> — +100 € HT fixe (clauses 1764-1765)</span>
+      </label>
+      <label class="check-item" onclick="this.classList.toggle('checked')">
+        <input type="checkbox" id="optPjBuilding" onchange="calcProperty()">
+        <span><strong>Protection Juridique bâtiment</strong> — 0,050 ‰ (0,030 ‰ dès 5 M€), min 15 € HT</span>
+      </label>
+    </div>
+
+    <h3 style="color:var(--navy); font-size:1rem; margin:24px 0 12px;">Taux appliqué</h3>
+    <div class="row">
+      <div class="field">
+        <label>Taux du tableau indicatif (‰)</label>
+        <input type="number" id="tauxIndicatif" readonly style="background:var(--bg);">
+      </div>
+      <div class="field">
+        <label>Taux finalement appliqué (‰)</label>
+        <input type="number" id="tauxApplique" step="0.001" oninput="calcProperty()">
+        <span class="hint">Plancher absolu : 0,35 ‰. Dérogation = motif obligatoire.</span>
+      </div>
+    </div>
+    <div class="field" id="motifWrap" style="display:none;">
+      <label>Motif de dérogation (obligatoire)</label>
+      <textarea id="motifDerogation" placeholder="Justifier pourquoi le taux appliqué diffère du tableau indicatif"></textarea>
+    </div>
+
+    <div id="propertyWarn"></div>
+
+    <div class="result-big">
+      <div class="label">Prime Property annuelle (HT)</div>
+      <div class="value" id="primePropertyDisplay">— €</div>
+      <div class="sub" id="primePropertySub">—</div>
+    </div>
+
+    <div class="btn-nav">
+      <button class="btn btn-secondary" onclick="prev()">← Retour</button>
+      <button class="btn btn-primary" id="btnNextProperty" onclick="goToComplementaires()">Continuer →</button>
+    </div>
+  </div>
+
+  <!-- ============ ÉCRAN 4 — PRODUITS COMPLÉMENTAIRES ============ -->
+  <div class="card step hidden" data-step="4">
+    <h2>Étape 4 — Produits complémentaires</h2>
+    <div class="card-intro">Activez les produits supplémentaires du pack. Le bonus Business Deal (10 % si S/P ≤ 30 %) s'active quand Property + Liability sont combinés.</div>
+
+    <!-- LIABILITY -->
+    <div class="toggle-card" id="cardLiab">
+      <div class="toggle-header" onclick="toggleCard('Liab')">
+        <div>
+          <h3>🏛️ RC Copropriété (Liability)<span class="tag">— association des copropriétaires</span></h3>
+        </div>
+        <div class="switch"></div>
+      </div>
+      <div class="toggle-body">
+        <div class="row">
+          <div class="field">
+            <label>Nombre d'appartements</label>
+            <input type="number" id="liabNbApt" placeholder="Ex: 30" oninput="calcAll()">
+          </div>
+          <div class="field">
+            <label>Syndic</label>
+            <select id="liabSyndic" onchange="calcAll()">
+              <option value="pro">Professionnel</option>
+              <option value="nonpro">Non professionnel (+50 %)</option>
+            </select>
+          </div>
+        </div>
+        <label class="check-item" onclick="this.classList.toggle('checked')">
+          <input type="checkbox" id="liabPjLiee" onchange="calcAll()">
+          <span>Ajouter Protection Juridique liée (+10 %)</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- ACCIDENTS -->
+    <div class="toggle-card" id="cardAcc">
+      <div class="toggle-header" onclick="toggleCard('Acc')">
+        <div>
+          <h3>🚑 Accidents vie privée ACP<span class="tag">— 30 €/personne</span></h3>
+        </div>
+        <div class="switch"></div>
+      </div>
+      <div class="toggle-body">
+        <div class="field">
+          <label>Nombre de personnes sur la liste</label>
+          <input type="number" id="accNbPers" placeholder="Ex: 12" oninput="calcAll()">
+          <span class="hint">Personnes susceptibles d'accomplir des tâches dans les parties communes. Liste à tenir à jour par le syndic.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PJ ACP -->
+    <div class="toggle-card" id="cardPj">
+      <div class="toggle-header" onclick="toggleCard('Pj')">
+        <div>
+          <h3>⚖️ Protection Juridique ACP<span class="tag">— ARCES First ou All-in</span></h3>
+        </div>
+        <div class="switch"></div>
+      </div>
+      <div class="toggle-body">
+        <div class="field">
+          <label>Formule</label>
+          <select id="pjFormule" onchange="calcAll()">
+            <option value="first">First — prime min 130 €</option>
+            <option value="allin">All-in — prime min 180 €</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-nav">
+      <button class="btn btn-secondary" onclick="prev()">← Retour</button>
+      <button class="btn btn-primary" onclick="goToRecap()">Voir le récapitulatif →</button>
+    </div>
+  </div>
+
+  <!-- ============ ÉCRAN 5 — RÉCAP ============ -->
+  <div class="card step hidden" data-step="5">
+    <h2>Étape 5 — Récapitulatif et devis</h2>
+    <div class="card-intro">Vérifiez le détail avant d'envoyer ou d'exporter. La souscription officielle s'effectue ensuite via Connect Value.</div>
+
+    <table class="recap-table" id="recapTable">
+      <thead>
+        <tr><th>Produit</th><th>Base</th><th>Prime HT</th></tr>
+      </thead>
+      <tbody id="recapBody"></tbody>
+    </table>
+
+    <div class="result-big">
+      <div class="label">Total HT annuel</div>
+      <div class="value" id="totalHT">— €</div>
+      <div class="sub" id="totalTTC">—</div>
+    </div>
+
+    <div id="bonusBox"></div>
+
+    <div class="info-box">
+      <strong>Flotte BE STRONGER :</strong> <span id="recapFlotte">—</span> · à mentionner sur chaque demande d'assurance VIVIUM.<br>
+      <strong>Clauses applicables :</strong> <span id="recapClauses">—</span>
+    </div>
+
+    <div class="alert alert-warn">
+      <span class="alert-icon">⚠️</span>
+      <div>
+        <strong>Ceci est une estimation indicative.</strong> Le tarif définitif et la souscription
+        officielle doivent être réalisés via Connect Value. Taxes appliquées : 9,25 % sur incendie,
+        RC et PJ ; 4,40 % sur accidents vie privée.
+      </div>
+    </div>
+
+    <div class="btn-nav" style="flex-wrap:wrap;">
+      <button class="btn btn-secondary" onclick="prev()">← Retour</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-secondary" onclick="exportPDF()">📄 Exporter PDF</button>
+        <button class="btn btn-secondary" onclick="sendToN8n()">☁️ Envoyer au suivi DAP</button>
+        <button class="btn btn-primary" onclick="reset()">Nouvelle tarification</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    Outil interne DAP · Tarificateur VIVIUM Building Pack BE STRONGER<br>
+    Les taux affichés sont indicatifs et dépendent des conditions d'éligibilité décrites dans l'accord signé du 06/03/2026.
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   STATE & CONFIG
+========================================================================= */
+const CFG = VIVIUM_CONFIG;
+const WEBHOOK_URL = "https://n8n.srv1387885.hstgr.cloud/webhook/tarificateur-vivium-building";
+
+const STATE = {
+  step: 0,
+  courtier: "",
+  adresse: "",
+  preneur: "",
+  eligible: false,
+  eligChecks: {},
+  capitalMethod: "direct",
+  capital: 0,
+  capitalSource: "",
+  grille: { superficie: 0, abex: 830, type: "simple", facades: "2" },
+  annee: 0,
+  renovation: "non",
+  sp: 0,
+  tauxActuel: 0,
+  typePropriete: null, // "type1" | "type2" | "hors"
+  optFranchise: "normale",
+  optAbandon: "non",
+  optBris: false,
+  optPjBuilding: false,
+  tauxIndicatif: 0,
+  tauxApplique: 0,
+  motifDerogation: "",
+  primeProperty: 0,
+  liabActive: false,
+  liabNbApt: 0,
+  liabSyndic: "pro",
+  liabPjLiee: false,
+  primeLiability: 0,
+  accActive: false,
+  accNbPers: 0,
+  primeAccidents: 0,
+  pjActive: false,
+  pjFormule: "first",
+  primePj: 0,
+  files: []
+};
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 Mo
+
+const ELIG_ITEMS = [
+  { key: "entites", label: "Building avec <strong>≥ 4 entités</strong> de logement / travail (appartements ou bureaux)" },
+  { key: "capital", label: "Capital bâtiment à assurer <strong>&gt; 500 000 € et ≤ 40 000 000 €</strong>" },
+  { key: "materiaux", label: "Construction, séparations entre niveaux et escaliers en <strong>matériaux incombustibles</strong>" },
+  { key: "usage", label: "Usage : habitation / bureau / profession libérale. <strong>Surface commerciale ≤ 20 %</strong> (hors pharmacie). Pas d'ateliers ni entrepôts." },
+  { key: "nonVivium", label: "Le risque <strong>n'est pas déjà assuré</strong> chez VIVIUM ou P&amp;V" }
+];
+
+/* =========================================================================
+   BOOT
+========================================================================= */
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("cfgVersion").textContent = "v" + CFG.version;
+  document.getElementById("cfgFlotte").textContent = CFG.flotte;
+  document.getElementById("grAbex").value = CFG.grilleCapital.abexParDefaut;
+
+  // Render eligibility checkboxes
+  const container = document.getElementById("eligibilityChecks");
+  container.innerHTML = ELIG_ITEMS.map(it => `
+    <label class="check-item" onclick="this.classList.toggle('checked')">
+      <input type="checkbox" data-elig="${it.key}">
+      <span>${it.label}</span>
+    </label>
+  `).join("");
+
+  // Drop-zone init
+  const dropZone = document.getElementById("dropZone");
+  const fileInput = document.getElementById("fileInput");
+  dropZone.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", e => handleFiles(e.target.files));
+  dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("dragover"); });
+  dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+  dropZone.addEventListener("drop", e => {
+    e.preventDefault();
+    dropZone.classList.remove("dragover");
+    handleFiles(e.dataTransfer.files);
+  });
+
+  showStep(0);
+});
+
+function handleFiles(fileList) {
+  for (const f of fileList) {
+    if (f.size > MAX_FILE_SIZE) {
+      alert(`⚠️ ${f.name} dépasse 10 Mo et ne sera pas joint.`);
+      continue;
+    }
+    STATE.files.push(f);
+  }
+  renderFileList();
+}
+
+function renderFileList() {
+  const container = document.getElementById("fileList");
+  if (!STATE.files.length) { container.innerHTML = ""; return; }
+  container.innerHTML = STATE.files.map((f, i) => `
+    <div class="file-chip">
+      <div class="file-info">
+        <span style="font-size:1.1rem;">${fileIcon(f.name)}</span>
+        <span class="file-name" title="${f.name}">${f.name}</span>
+        <span class="file-size">${(f.size / 1024).toFixed(0)} Ko</span>
+      </div>
+      <button class="file-remove" onclick="removeFile(${i})" title="Retirer">×</button>
+    </div>
+  `).join("");
+}
+
+function removeFile(i) {
+  STATE.files.splice(i, 1);
+  renderFileList();
+}
+
+function fileIcon(name) {
+  const ext = name.split(".").pop().toLowerCase();
+  if (["pdf"].includes(ext)) return "📕";
+  if (["doc", "docx"].includes(ext)) return "📘";
+  if (["xls", "xlsx"].includes(ext)) return "📗";
+  if (["png", "jpg", "jpeg"].includes(ext)) return "🖼️";
+  return "📄";
+}
+
+async function uploadFiles() {
+  if (!STATE.files.length) return [];
+  const slug = (STATE.preneur || "sans-nom").replace(/[^a-zA-Z0-9]+/g, "-").toLowerCase() || "sans-nom";
+  const uploaded = [];
+  for (const f of STATE.files) {
+    const fd = new FormData();
+    fd.append("file", f);
+    fd.append("preneur", slug);
+    fd.append("courtier", STATE.courtier);
+    fd.append("filename", f.name);
+    try {
+      const r = await fetch("https://n8n.srv1387885.hstgr.cloud/webhook/tarificateur-vivium-building-files", {
+        method: "POST",
+        body: fd
+      });
+      uploaded.push({ name: f.name, ok: r.ok });
+    } catch (e) {
+      uploaded.push({ name: f.name, ok: false });
+    }
+  }
+  return uploaded;
+}
+
+/* =========================================================================
+   NAVIGATION
+========================================================================= */
+function showStep(n) {
+  STATE.step = n;
+  document.querySelectorAll(".step").forEach(el => el.classList.add("hidden"));
+  const target = document.querySelector(`.step[data-step="${n}"]`);
+  if (target) target.classList.remove("hidden");
+
+  document.querySelectorAll(".step-dot").forEach(dot => {
+    const s = +dot.dataset.step;
+    dot.classList.toggle("done", s < n);
+    dot.classList.toggle("active", s === n);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function next() { if (STATE.step < 5) showStep(STATE.step + 1); }
+function prev() { if (STATE.step > 0) showStep(STATE.step - 1); }
+
+/* =========================================================================
+   ÉTAPE 1 — ÉLIGIBILITÉ
+========================================================================= */
+function checkEligibility() {
+  STATE.courtier = document.getElementById("courtierNom").value.trim();
+  STATE.adresse = document.getElementById("adresseRisque").value.trim();
+  STATE.preneur = document.getElementById("preneurNom").value.trim();
+
+  const checks = {};
+  document.querySelectorAll("[data-elig]").forEach(cb => {
+    checks[cb.dataset.elig] = cb.checked;
+  });
+  STATE.eligChecks = checks;
+  const allOk = Object.values(checks).every(v => v === true);
+  STATE.eligible = allOk;
+
+  const res = document.getElementById("eligibilityResult");
+  if (!allOk) {
+    const mailto = `mailto:${CFG.contactHorsScope}?subject=Risque hors scope BE STRONGER&body=Bonjour,%0D%0A%0D%0ANous souhaitons une offre pour un risque qui sort du cadre des accords BE STRONGER :%0D%0AAdresse : ${encodeURIComponent(STATE.adresse)}%0D%0APreneur : ${encodeURIComponent(STATE.preneur)}%0D%0A%0D%0AMerci.`;
+    res.innerHTML = `
+      <div class="alert alert-error">
+        <span class="alert-icon">⛔</span>
+        <div>
+          <strong>Risque hors scope BE STRONGER.</strong><br>
+          Une ou plusieurs conditions ne sont pas remplies. Ce risque doit être soumis directement à VIVIUM.
+          <div style="margin-top:10px;">
+            <a href="${mailto}" class="btn btn-primary" style="text-decoration:none; display:inline-block;">✉️ Contacter ${CFG.contactHorsScope}</a>
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+  res.innerHTML = `<div class="alert alert-success"><span class="alert-icon">✅</span><div>Risque éligible à l'accord BE STRONGER. Passage à l'étape suivante.</div></div>`;
+  setTimeout(() => next(), 600);
+}
+
+/* =========================================================================
+   ÉTAPE 2 — CAPITAL
+========================================================================= */
+function setCapitalMethod(m) {
+  STATE.capitalMethod = m;
+  document.querySelectorAll(".method-tab").forEach(t => t.classList.toggle("active", t.dataset.method === m));
+  document.querySelectorAll(".method-body").forEach(b => b.classList.add("hidden"));
+  document.getElementById("method-" + m).classList.remove("hidden");
+  updateCapital();
+}
+
+function updateGrille() {
+  STATE.grille.superficie = +document.getElementById("grSuperficie").value || 0;
+  STATE.grille.abex = +document.getElementById("grAbex").value || 0;
+  STATE.grille.type = document.getElementById("grType").value;
+  STATE.grille.facades = document.getElementById("grFacades").value;
+  const g = STATE.grille;
+  const coefType = CFG.grilleCapital.coefType[g.type];
+  const coefFac = CFG.grilleCapital.coefFacades[g.facades];
+  const capital = g.superficie * g.abex * coefType * coefFac;
+  STATE.capital = Math.round(capital);
+  refreshCapitalDisplay();
+}
+
+function updateCapital() {
+  if (STATE.capitalMethod === "direct") {
+    STATE.capital = +document.getElementById("capitalDirect").value || 0;
+    STATE.capitalSource = "Saisie directe";
+  } else if (STATE.capitalMethod === "grille") {
+    updateGrille();
+    STATE.capitalSource = `Grille BE STRONGER (${STATE.grille.superficie} m² × ABEX ${STATE.grille.abex} × ${CFG.grilleCapital.coefType[STATE.grille.type]} × ${CFG.grilleCapital.coefFacades[STATE.grille.facades]})`;
+    return;
+  } else if (STATE.capitalMethod === "import") {
+    STATE.capital = +document.getElementById("capitalImport").value || 0;
+    STATE.capitalSource = document.getElementById("importSource").selectedOptions[0].text;
+  }
+  refreshCapitalDisplay();
+}
+
+function refreshCapitalDisplay() {
+  const c = STATE.capital;
+  document.getElementById("capitalDisplay").textContent = fmtEUR(c);
+  const warn = document.getElementById("capitalWarn");
+  const btn = document.getElementById("btnNextCapital");
+  let hint = "Montant utilisé pour calculer la prime Property";
+  warn.innerHTML = "";
+  btn.disabled = false;
+
+  if (c <= 0) {
+    hint = "Renseignez une valeur pour continuer";
+    btn.disabled = true;
+  } else if (c <= CFG.eligibility.capitalMin) {
+    warn.innerHTML = `<div class="alert alert-error"><span class="alert-icon">⛔</span><div>Capital ≤ ${fmtEUR(CFG.eligibility.capitalMin)} : hors scope BE STRONGER.</div></div>`;
+    btn.disabled = true;
+  } else if (c > CFG.eligibility.capitalMax) {
+    warn.innerHTML = `<div class="alert alert-error"><span class="alert-icon">⛔</span><div>Capital > ${fmtEUR(CFG.eligibility.capitalMax)} : hors scope, consultation VIVIUM obligatoire.</div></div>`;
+    btn.disabled = true;
+  } else if (c > 15_000_000) {
+    warn.innerHTML = `<div class="alert alert-warn"><span class="alert-icon">ℹ️</span><div>Capital > 15 M€ : inspection obligatoire par un Risk Control Consultant VIVIUM (clause ${CFG.clauses.inspectionRCC}).</div></div>`;
+  }
+  document.getElementById("capitalHint").textContent = hint;
+}
+
+/* =========================================================================
+   ÉTAPE 3 — PROPERTY
+========================================================================= */
+function determineType() {
+  STATE.annee = +document.getElementById("anneeConstruction").value || 0;
+  STATE.renovation = document.getElementById("renovation").value;
+  STATE.sp = +document.getElementById("spRatio").value || 0;
+
+  const currentYear = new Date().getFullYear();
+  const age = STATE.annee ? currentYear - STATE.annee : null;
+  const display = document.getElementById("typeDisplay");
+
+  if (STATE.sp >= 30) {
+    STATE.typePropriete = "hors";
+    display.style.display = "block";
+    display.innerHTML = `⛔ <strong>S/P ≥ 30 %</strong> — hors scope, consultation VIVIUM obligatoire.`;
+    STATE.tauxIndicatif = 0;
+    document.getElementById("tauxIndicatif").value = "";
+    document.getElementById("tauxApplique").value = "";
+    STATE.primeProperty = 0;
+    renderPrimeProperty();
+    return;
+  }
+
+  if (age === null) { display.style.display = "none"; return; }
+
+  const isType1 = age <= 20 || STATE.renovation === "oui";
+  STATE.typePropriete = isType1 ? "type1" : "type2";
+  display.style.display = "block";
+  display.innerHTML = isType1
+    ? `✅ <strong>Property Type 1</strong> — bâtiment ≤ 20 ans ou rénové récemment, S/P < 30 %`
+    : `ℹ️ <strong>Property Type 2</strong> — bâtiment > 20 ans sans rénovation, S/P < 30 %`;
+
+  // Look up indicative taux
+  const table = CFG.property[STATE.typePropriete];
+  const tranche = table.find(t => STATE.capital <= t.max);
+  STATE.tauxIndicatif = tranche ? tranche.taux : CFG.property.tauxMinAbsolu;
+  document.getElementById("tauxIndicatif").value = (STATE.tauxIndicatif * 1000).toFixed(3);
+  document.getElementById("tauxApplique").value = (STATE.tauxIndicatif * 1000).toFixed(3);
+  calcProperty();
+}
+
+function calcProperty() {
+  STATE.tauxActuel = +document.getElementById("tauxActuel").value || 0;
+  STATE.optFranchise = document.getElementById("optFranchise").value;
+  STATE.optAbandon = document.getElementById("optAbandon").value;
+  STATE.optBris = document.getElementById("optBris").checked;
+  STATE.optPjBuilding = document.getElementById("optPjBuilding").checked;
+
+  const tauxAppliqueInput = +document.getElementById("tauxApplique").value;
+  STATE.tauxApplique = tauxAppliqueInput / 1000;
+
+  const warn = document.getElementById("propertyWarn");
+  const motifWrap = document.getElementById("motifWrap");
+  const btnNext = document.getElementById("btnNextProperty");
+  let warnings = [];
+  let blocking = false;
+
+  // Plancher
+  if (STATE.tauxApplique > 0 && STATE.tauxApplique < CFG.property.tauxMinAbsolu) {
+    warnings.push({ t: "error", m: `Taux appliqué < plancher absolu 0,35 ‰ — bloqué.` });
+    blocking = true;
+  }
+  // Dérogation vs indicatif
+  const derog = Math.abs(STATE.tauxApplique - STATE.tauxIndicatif) > 1e-9;
+  motifWrap.style.display = derog ? "block" : "none";
+  if (derog) {
+    STATE.motifDerogation = document.getElementById("motifDerogation").value.trim();
+    if (!STATE.motifDerogation) {
+      warnings.push({ t: "warn", m: "Dérogation au tableau indicatif : motif obligatoire." });
+    }
+  }
+  // -15 % vs taux actuel
+  if (STATE.tauxActuel > 0 && STATE.tauxApplique < STATE.tauxActuel * 0.85 / 1000 * 1000) {
+    // correction : tauxActuel est déjà en ‰ saisie
+    const seuil = STATE.tauxActuel * 0.85 / 1000;
+    if (STATE.tauxApplique < seuil) {
+      warnings.push({ t: "warn", m: `Taux appliqué < taux actuel client −15 % (seuil conseil ${(seuil*1000).toFixed(3)} ‰). Risque de contestation BE STRONGER.` });
+    }
+  }
+  if (STATE.typePropriete === "hors") { blocking = true; }
+
+  warn.innerHTML = warnings.map(w =>
+    `<div class="alert alert-${w.t}"><span class="alert-icon">${w.t === "error" ? "⛔" : "⚠️"}</span><div>${w.m}</div></div>`
+  ).join("");
+  btnNext.disabled = blocking;
+
+  // Calculation
+  if (blocking || !STATE.capital || !STATE.tauxApplique) {
+    STATE.primeProperty = 0;
+    renderPrimeProperty();
+    return;
+  }
+
+  let prime = STATE.capital * STATE.tauxApplique;
+  prime *= CFG.property.options.franchise[STATE.optFranchise].coef;
+  if (STATE.optAbandon !== "non") {
+    prime *= CFG.property.options.abandonRecours[STATE.optAbandon].coef;
+  }
+  if (STATE.optBris) prime += CFG.property.options.brisMachine.surprimeFixe;
+  if (STATE.optPjBuilding) {
+    const opt = CFG.property.options.pjBuilding;
+    const tauxPj = STATE.capital >= opt.seuilCapital ? opt.tauxGrosCapital : opt.tauxBase;
+    const primePj = Math.max(STATE.capital * tauxPj, opt.primeMinimum);
+    prime += primePj;
+  }
+  STATE.primeProperty = Math.round(prime);
+  renderPrimeProperty();
+}
+
+function renderPrimeProperty() {
+  document.getElementById("primePropertyDisplay").textContent = STATE.primeProperty ? fmtEUR(STATE.primeProperty) : "— €";
+  const parts = [];
+  if (STATE.optFranchise !== "normale") parts.push(CFG.property.options.franchise[STATE.optFranchise].label);
+  if (STATE.optAbandon !== "non") parts.push(CFG.property.options.abandonRecours[STATE.optAbandon].label);
+  if (STATE.optBris) parts.push("Bris machine");
+  if (STATE.optPjBuilding) parts.push("PJ bâtiment");
+  document.getElementById("primePropertySub").textContent = parts.length ? parts.join(" · ") : "Conditions de base";
+}
+
+function goToComplementaires() { next(); calcAll(); }
+
+/* =========================================================================
+   ÉTAPE 4 — COMPLÉMENTAIRES
+========================================================================= */
+function toggleCard(which) {
+  const card = document.getElementById("card" + which);
+  card.classList.toggle("active");
+  STATE[which.toLowerCase() + "Active"] = card.classList.contains("active");
+  calcAll();
+}
+
+function calcAll() {
+  // LIABILITY
+  STATE.liabNbApt = +document.getElementById("liabNbApt").value || 0;
+  STATE.liabSyndic = document.getElementById("liabSyndic").value;
+  STATE.liabPjLiee = document.getElementById("liabPjLiee").checked;
+  STATE.primeLiability = 0;
+  if (STATE.liabActive && STATE.liabNbApt > 0) {
+    const tranche = CFG.liability.tranches.find(t => STATE.liabNbApt < t.maxApt)
+                 || CFG.liability.tranches[CFG.liability.tranches.length - 1];
+    let p = tranche.prime;
+    if (STATE.liabPjLiee) p *= 1 + CFG.liability.majorations.pjLiee;
+    if (STATE.liabSyndic === "nonpro") p *= 1 + CFG.liability.majorations.syndicNonPro;
+    STATE.primeLiability = Math.round(p);
+  }
+
+  // ACCIDENTS
+  STATE.accNbPers = +document.getElementById("accNbPers").value || 0;
+  STATE.primeAccidents = STATE.accActive && STATE.accNbPers > 0
+    ? STATE.accNbPers * CFG.accidents.primeParPersonne
+    : 0;
+
+  // PJ ACP
+  STATE.pjFormule = document.getElementById("pjFormule").value;
+  STATE.primePj = 0;
+  if (STATE.pjActive && STATE.capital > 0) {
+    const formule = CFG.pj[STATE.pjFormule];
+    let taux = formule.tranches[0].taux;
+    for (const t of formule.tranches) {
+      if (STATE.capital >= t.minCapital) taux = t.taux;
+    }
+    STATE.primePj = Math.round(Math.max(STATE.capital * taux, formule.primeMin));
+  }
+}
+
+function goToRecap() { calcAll(); next(); renderRecap(); }
+
+/* =========================================================================
+   ÉTAPE 5 — RÉCAP
+========================================================================= */
+function renderRecap() {
+  const rows = [];
+  rows.push({
+    produit: "Incendie Building",
+    base: `${fmtEUR(STATE.capital)} × ${(STATE.tauxApplique * 1000).toFixed(3)} ‰ (${STATE.typePropriete === "type1" ? "Type 1" : "Type 2"})`,
+    prime: STATE.primeProperty
+  });
+  if (STATE.liabActive && STATE.primeLiability) {
+    rows.push({ produit: "RC Copropriété", base: `${STATE.liabNbApt} app. · syndic ${STATE.liabSyndic}`, prime: STATE.primeLiability });
+  }
+  if (STATE.accActive && STATE.primeAccidents) {
+    rows.push({ produit: "Accidents vie privée", base: `${STATE.accNbPers} personnes × 30 €`, prime: STATE.primeAccidents });
+  }
+  if (STATE.pjActive && STATE.primePj) {
+    rows.push({ produit: "Protection Juridique ACP", base: `Formule ${STATE.pjFormule.toUpperCase()}`, prime: STATE.primePj });
+  }
+  const totalHT = rows.reduce((s, r) => s + r.prime, 0);
+  const totalTaxes =
+      STATE.primeProperty * CFG.taxes.incendie
+    + (STATE.liabActive ? STATE.primeLiability * CFG.taxes.rc : 0)
+    + (STATE.accActive ? STATE.primeAccidents * CFG.taxes.accidents : 0)
+    + (STATE.pjActive ? STATE.primePj * CFG.taxes.pj : 0);
+  const totalTTC = totalHT + totalTaxes;
+
+  document.getElementById("recapBody").innerHTML = rows.map(r => `
+    <tr><td>${r.produit}</td><td>${r.base}</td><td><strong>${fmtEUR(r.prime)}</strong></td></tr>
+  `).join("") + `
+    <tr class="total"><td colspan="2">Total HT annuel</td><td>${fmtEUR(totalHT)}</td></tr>
+  `;
+  document.getElementById("totalHT").textContent = fmtEUR(totalHT);
+  document.getElementById("totalTTC").textContent = `≈ ${fmtEUR(Math.round(totalTTC))} TTC (incendie/RC/PJ 9,25 % · accidents 4,40 %)`;
+
+  // Bonus Business Deal
+  const bonusBox = document.getElementById("bonusBox");
+  if (STATE.liabActive && STATE.primeProperty && STATE.primeLiability) {
+    const bonus = Math.round((STATE.primeProperty + STATE.primeLiability) * CFG.businessDeal.bonusPct);
+    bonusBox.innerHTML = `<div class="alert alert-info"><span class="alert-icon">🎁</span><div><strong>Estimation bonus VIVIUM Business Deal :</strong> ~ ${fmtEUR(bonus)}/an si S/P ≤ 30 %. Property + Liability souscrits ensemble.</div></div>`;
+  } else {
+    bonusBox.innerHTML = `<div class="alert alert-warn"><span class="alert-icon">💡</span><div>Ajoutez la RC Copropriété pour activer le bonus Business Deal (10 % de remboursement annuel si S/P ≤ 30 %).</div></div>`;
+  }
+
+  document.getElementById("recapFlotte").textContent = CFG.flotte;
+  document.getElementById("recapClauses").textContent = Object.values(CFG.clauses).join(" · ");
+}
+
+/* =========================================================================
+   EXPORT PDF
+========================================================================= */
+function exportPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  // jsPDF helvetica ne supporte pas l'espace insécable étroit (\u202F) ni l'espace insécable (\u00A0)
+  const eur = (n) => fmtEUR(n).replace(/[\u202F\u00A0]/g, " ");
+
+  // ===== Constants & palette =====
+  const PAGE_W = 210, PAGE_H = 297;
+  const MARGIN = 18;
+  const NAVY = [45, 74, 111];
+  const NAVY_DARK = [31, 53, 82];
+  const BLUE = [127, 179, 216];
+  const BLUE_SOFT = [232, 241, 248];
+  const GREY_TEXT = [90, 100, 115];
+  const GREY_LINE = [220, 226, 232];
+  const ACCENT = [237, 137, 54];
+
+  const totalHT = STATE.primeProperty + STATE.primeLiability + STATE.primeAccidents + STATE.primePj;
+  const totalTaxes =
+      STATE.primeProperty * CFG.taxes.incendie
+    + (STATE.liabActive ? STATE.primeLiability * CFG.taxes.rc : 0)
+    + (STATE.accActive ? STATE.primeAccidents * CFG.taxes.accidents : 0)
+    + (STATE.pjActive ? STATE.primePj * CFG.taxes.pj : 0);
+  const totalTTC = Math.round(totalHT + totalTaxes);
+  const dateNow = new Date();
+  const dateF = dateNow.toLocaleDateString("fr-BE", { day: "2-digit", month: "long", year: "numeric" });
+  const numDevis = "DAP-VV-" + dateNow.toISOString().slice(0,10).replace(/-/g,"") + "-" + Math.floor(Math.random()*9000+1000);
+
+  // ===== Helpers =====
+  const setColor = (rgb) => doc.setTextColor(rgb[0], rgb[1], rgb[2]);
+  const setFill = (rgb) => doc.setFillColor(rgb[0], rgb[1], rgb[2]);
+  const setStroke = (rgb) => doc.setDrawColor(rgb[0], rgb[1], rgb[2]);
+
+  let y;
+
+  const addPageHeader = () => {
+    // Top thin accent bar
+    setFill(NAVY); doc.rect(0, 0, PAGE_W, 4, "F");
+    setFill(ACCENT); doc.rect(0, 4, PAGE_W, 0.8, "F");
+  };
+
+  const sectionLabel = (label) => {
+    if (y > PAGE_H - 40) { doc.addPage(); addPageHeader(); y = 22; }
+    setColor(NAVY);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8);
+    doc.text(label.toUpperCase(), MARGIN, y);
+    setStroke(GREY_LINE); doc.setLineWidth(0.3);
+    doc.line(MARGIN, y + 1.5, PAGE_W - MARGIN, y + 1.5);
+    y += 7;
+    doc.setFont("helvetica", "normal");
+    setColor([0,0,0]);
+  };
+
+  const twoColRows = (rows) => {
+    // rows = [[label, value], ...] — render in 2 columns
+    const colWidth = (PAGE_W - 2*MARGIN) / 2;
+    const half = Math.ceil(rows.length / 2);
+    for (let i = 0; i < half; i++) {
+      if (y > PAGE_H - 35) { doc.addPage(); addPageHeader(); y = 22; }
+      // Calculate max height needed for this row pair
+      const leftLines = rows[i] ? doc.splitTextToSize(String(rows[i][1] || "—"), colWidth - 4).length : 1;
+      const rightLines = rows[i + half] ? doc.splitTextToSize(String(rows[i + half][1] || "—"), colWidth - 4).length : 1;
+      const maxLines = Math.max(leftLines, rightLines);
+      drawKV(rows[i], MARGIN, y, colWidth - 4);
+      if (rows[i + half]) drawKV(rows[i + half], MARGIN + colWidth, y, colWidth - 4);
+      y += 4.5 + maxLines * 3.6 + 2.5;
+    }
+    y += 2;
+  };
+
+  const drawKV = (row, x, yy, width) => {
+    if (!row) return;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7);
+    setColor(GREY_TEXT);
+    doc.text(row[0], x, yy);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    setColor([30, 35, 45]);
+    const valLines = doc.splitTextToSize(String(row[1] || "—"), width);
+    doc.text(valLines, x, yy + 4.2);
+  };
+
+  const fullRow = (label, value) => {
+    if (y > PAGE_H - 35) { doc.addPage(); addPageHeader(); y = 22; }
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7);
+    setColor(GREY_TEXT);
+    doc.text(label, MARGIN, y);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    setColor([30, 35, 45]);
+    const valLines = doc.splitTextToSize(String(value || "—"), PAGE_W - 2*MARGIN);
+    doc.text(valLines, MARGIN, y + 4.2);
+    y += 4.5 + valLines.length * 3.6 + 3;
+  };
+
+  // ============================================================
+  // PAGE 1
+  // ============================================================
+  addPageHeader();
+
+  // ===== Logo + entête =====
+  // Logo DAP simplifié (lettrage)
+  setColor(NAVY);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(22);
+  doc.text("DAP", MARGIN, 18);
+  setColor(BLUE);
+  doc.setFontSize(7);
+  doc.setFont("helvetica", "normal");
+  doc.text("Degauquier & Partners", MARGIN, 22.5);
+  doc.text("Assurances · Crédits", MARGIN, 25.5);
+
+  // Numéro devis & date à droite
+  setColor(GREY_TEXT);
+  doc.setFontSize(7);
+  doc.setFont("helvetica", "normal");
+  doc.text("DEVIS N°", PAGE_W - MARGIN, 14, { align: "right" });
+  setColor(NAVY);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10);
+  doc.text(numDevis, PAGE_W - MARGIN, 18.5, { align: "right" });
+  setColor(GREY_TEXT);
+  doc.setFontSize(7);
+  doc.setFont("helvetica", "normal");
+  doc.text(dateF, PAGE_W - MARGIN, 23, { align: "right" });
+  doc.text(`Validité : 30 jours`, PAGE_W - MARGIN, 26, { align: "right" });
+
+  y = 36;
+
+  // ===== Bandeau titre produit =====
+  setFill(NAVY);
+  doc.rect(MARGIN, y, PAGE_W - 2*MARGIN, 14, "F");
+  setColor([255,255,255]);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(13);
+  doc.text("Tarification VIVIUM Building", MARGIN + 5, y + 6);
+  setColor(BLUE_SOFT);
+  doc.setFontSize(8);
+  doc.setFont("helvetica", "normal");
+  doc.text(`Pack BE STRONGER · Flotte ${CFG.flotte} · Accord du 06/03/2026`, MARGIN + 5, y + 11);
+  y += 22;
+
+  // ===== Hero TTC =====
+  setFill(BLUE_SOFT);
+  doc.roundedRect(MARGIN, y, PAGE_W - 2*MARGIN, 22, 2, 2, "F");
+  setColor(GREY_TEXT);
+  doc.setFontSize(7);
+  doc.setFont("helvetica", "normal");
+  doc.text("PRIME ANNUELLE TOTALE TTC", MARGIN + 6, y + 6);
+  setColor(NAVY);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(22);
+  doc.text(eur(totalTTC), MARGIN + 6, y + 16);
+  setColor(GREY_TEXT);
+  doc.setFontSize(7);
+  doc.setFont("helvetica", "normal");
+  doc.text(`HT : ${eur(totalHT)}`, PAGE_W - MARGIN - 6, y + 11, { align: "right" });
+  doc.text(`Taxes : ${eur(Math.round(totalTaxes))}`, PAGE_W - MARGIN - 6, y + 16, { align: "right" });
+  y += 30;
+
+  // ===== Section : Dossier =====
+  sectionLabel("Dossier");
+  twoColRows([
+    ["Preneur d'assurance", STATE.preneur || "—"],
+    ["Courtier DAP", STATE.courtier || "—"],
+    ["Adresse du risque", STATE.adresse || "—"],
+    ["Date d'établissement", dateF]
+  ]);
+
+  // ===== Section : Caractéristiques du risque =====
+  sectionLabel("Caractéristiques du risque");
+  const riskRows = [
+    ["Capital bâtiment assuré", eur(STATE.capital)],
+    ["Année de construction", STATE.annee ? String(STATE.annee) : "—"],
+    ["Rénovation 10 dernières années", STATE.renovation === "oui" ? "Oui" : "Non"],
+    ["S/P 5 dernières années", STATE.sp ? `${STATE.sp} %` : "—"],
+    ["Type de risque retenu", STATE.typePropriete === "type1" ? "Type 1" : STATE.typePropriete === "type2" ? "Type 2" : "—"],
+    ["Méthode d'évaluation", STATE.capitalSource ? STATE.capitalSource.split("(")[0].trim() : "—"]
+  ];
+  if (STATE.tauxActuel) riskRows.push(["Taux actuel client", `${STATE.tauxActuel} ‰`]);
+  twoColRows(riskRows);
+
+  if (STATE.capitalMethod === "grille") {
+    fullRow("Détail grille BE STRONGER",
+      `${STATE.grille.superficie} m² × ABEX ${STATE.grille.abex} × ${STATE.grille.type === "luxueux" ? "1,95 (luxueux)" : "1,80 (simple)"} × ${CFG.grilleCapital.coefFacades[STATE.grille.facades]} (${STATE.grille.facades} façades) = ${eur(STATE.capital)}`);
+  }
+
+  // ===== Section : Conditions Property =====
+  sectionLabel("Conditions Incendie Building");
+  const propRows = [
+    ["Taux indicatif tableau", `${(STATE.tauxIndicatif * 1000).toFixed(3)} ‰`],
+    ["Taux appliqué", `${(STATE.tauxApplique * 1000).toFixed(3)} ‰`],
+    ["Franchise", CFG.property.options.franchise[STATE.optFranchise].label.replace(/\(.*\)/, "").trim()],
+    ["Abandon de recours", STATE.optAbandon === "non" ? "Non" : (STATE.optAbandon === "proprietairesMinoritaires" ? "Oui (+25 %)" : "Oui (+12,5 %)")],
+    ["Bris de machine", STATE.optBris ? "Inclus" : "Non"],
+    ["PJ bâtiment", STATE.optPjBuilding ? "Inclus" : "Non"]
+  ];
+  twoColRows(propRows);
+  if (STATE.motifDerogation) {
+    fullRow("Motif de dérogation au tableau", STATE.motifDerogation);
+  }
+
+  // ===== Section : Tableau financier =====
+  sectionLabel("Détail des primes");
+  const body = [];
+  body.push([
+    "Incendie Building",
+    `${eur(STATE.capital)} × ${(STATE.tauxApplique*1000).toFixed(3)} ‰`,
+    eur(STATE.primeProperty),
+    `${(CFG.taxes.incendie * 100).toFixed(2)} %`,
+    eur(Math.round(STATE.primeProperty * (1 + CFG.taxes.incendie)))
+  ]);
+  if (STATE.liabActive && STATE.primeLiability) {
+    body.push([
+      "RC Copropriété",
+      `${STATE.liabNbApt} appartements`,
+      eur(STATE.primeLiability),
+      `${(CFG.taxes.rc * 100).toFixed(2)} %`,
+      eur(Math.round(STATE.primeLiability * (1 + CFG.taxes.rc)))
+    ]);
+  }
+  if (STATE.accActive && STATE.primeAccidents) {
+    body.push([
+      "Accidents vie privée",
+      `${STATE.accNbPers} personnes`,
+      eur(STATE.primeAccidents),
+      `${(CFG.taxes.accidents * 100).toFixed(2)} %`,
+      eur(Math.round(STATE.primeAccidents * (1 + CFG.taxes.accidents)))
+    ]);
+  }
+  if (STATE.pjActive && STATE.primePj) {
+    body.push([
+      "Protection juridique ACP",
+      `Formule ${STATE.pjFormule.toUpperCase()}`,
+      eur(STATE.primePj),
+      `${(CFG.taxes.pj * 100).toFixed(2)} %`,
+      eur(Math.round(STATE.primePj * (1 + CFG.taxes.pj)))
+    ]);
+  }
+
+  doc.autoTable({
+    startY: y,
+    head: [["Garantie", "Base", "HT", "Taxes", "TTC"]],
+    body,
+    foot: [["", "", "TOTAL TTC", "", eur(totalTTC)]],
+    theme: "plain",
+    styles: {
+      fontSize: 8.5,
+      cellPadding: { top: 3, right: 4, bottom: 3, left: 4 },
+      lineColor: GREY_LINE,
+      lineWidth: 0.2
+    },
+    headStyles: {
+      fillColor: [248, 250, 252],
+      textColor: NAVY,
+      fontStyle: "bold",
+      fontSize: 7,
+      lineWidth: { bottom: 0.5 },
+      lineColor: NAVY
+    },
+    bodyStyles: { textColor: [30, 35, 45] },
+    columnStyles: {
+      0: { fontStyle: "bold", cellWidth: 50 },
+      1: { textColor: GREY_TEXT, cellWidth: 42 },
+      2: { halign: "right", cellWidth: 25 },
+      3: { halign: "right", textColor: GREY_TEXT, cellWidth: 22 },
+      4: { halign: "right", fontStyle: "bold", cellWidth: 35 }
+    },
+    footStyles: {
+      fillColor: NAVY,
+      textColor: [255, 255, 255],
+      fontStyle: "bold",
+      fontSize: 9,
+      halign: "right"
+    },
+    alternateRowStyles: { fillColor: [252, 253, 254] },
+    margin: { left: MARGIN, right: MARGIN }
+  });
+  y = doc.lastAutoTable.finalY + 6;
+
+  // ===== Bonus Business Deal =====
+  if (STATE.liabActive && STATE.primeProperty && STATE.primeLiability) {
+    if (y > PAGE_H - 30) { doc.addPage(); addPageHeader(); y = 22; }
+    const bonus = Math.round((STATE.primeProperty + STATE.primeLiability) * CFG.businessDeal.bonusPct);
+    setFill([253, 244, 226]);
+    doc.roundedRect(MARGIN, y, PAGE_W - 2*MARGIN, 12, 2, 2, "F");
+    setColor(ACCENT);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8);
+    doc.text("BONUS BUSINESS DEAL", MARGIN + 5, y + 5);
+    setColor([100, 60, 10]);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.text(`Estimation : ~ ${eur(bonus)} / an remboursés si le S/P du portefeuille reste ≤ 30 %`, MARGIN + 5, y + 9.5);
+    y += 16;
+  }
+
+  // ===== Pièces jointes =====
+  if (STATE.files.length) {
+    sectionLabel("Pièces jointes au dossier");
+    STATE.files.forEach(f => {
+      if (y > PAGE_H - 25) { doc.addPage(); addPageHeader(); y = 22; }
+      setColor(GREY_TEXT);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.text(`• ${f.name}  (${(f.size/1024).toFixed(0)} Ko)`, MARGIN, y);
+      y += 4.5;
+    });
+    y += 4;
+  }
+
+  // ===== Mentions légales en pied =====
+  if (y > PAGE_H - 50) { doc.addPage(); addPageHeader(); y = 22; }
+  y = Math.max(y, PAGE_H - 50);
+  setStroke(GREY_LINE); doc.setLineWidth(0.3);
+  doc.line(MARGIN, y, PAGE_W - MARGIN, y);
+  y += 5;
+
+  setColor(GREY_TEXT);
+  doc.setFontSize(6.5);
+  doc.setFont("helvetica", "normal");
+  const mentions = [
+    `Cette estimation est indicative et n'engage pas VIVIUM. La souscription officielle doit être réalisée via Connect Value VIVIUM. Le numéro de flotte BE STRONGER ${CFG.flotte} doit être mentionné sur chaque demande d'assurance. Accord spécial de coopération BE STRONGER ↔ VIVIUM signé le 06/03/2026.`,
+    `Clauses applicables : ${Object.values(CFG.clauses).join(", ")}.`,
+    `Taxes appliquées : 9,25 % sur incendie, RC et protection juridique ; 4,40 % sur accidents vie privée. Configuration tarifaire version ${CFG.version}.`
+  ];
+  mentions.forEach(m => {
+    const lines = doc.splitTextToSize(m, PAGE_W - 2*MARGIN);
+    doc.text(lines, MARGIN, y);
+    y += lines.length * 2.8 + 1.5;
+  });
+
+  // ===== Footer pied de page sur toutes les pages =====
+  const pageCount = doc.internal.getNumberOfPages();
+  for (let p = 1; p <= pageCount; p++) {
+    doc.setPage(p);
+    setColor([170, 178, 190]);
+    doc.setFontSize(6.5);
+    doc.setFont("helvetica", "normal");
+    doc.text(`DAP — Degauquier & Partners · Tarificateur VIVIUM Building · ${dateF}`, MARGIN, PAGE_H - 6);
+    doc.text(`${p} / ${pageCount}`, PAGE_W - MARGIN, PAGE_H - 6, { align: "right" });
+  }
+
+  const slug = (STATE.preneur || "sans-nom").replace(/[^a-zA-Z0-9]+/g, "-").toLowerCase();
+  doc.save(`devis-vivium-${slug}-${dateNow.toISOString().slice(0,10)}.pdf`);
+}
+
+/* =========================================================================
+   ENVOI N8N
+========================================================================= */
+async function sendToN8n() {
+  const payload = {
+    timestamp: new Date().toISOString(),
+    courtier: STATE.courtier,
+    adresse: STATE.adresse,
+    preneur: STATE.preneur,
+    eligible: STATE.eligible,
+    capital: STATE.capital,
+    capitalSource: STATE.capitalSource,
+    annee: STATE.annee,
+    renovation: STATE.renovation,
+    sp: STATE.sp,
+    type: STATE.typePropriete,
+    tauxIndicatif: STATE.tauxIndicatif,
+    tauxApplique: STATE.tauxApplique,
+    motifDerogation: STATE.motifDerogation,
+    options: {
+      franchise: STATE.optFranchise,
+      abandonRecours: STATE.optAbandon,
+      brisMachine: STATE.optBris,
+      pjBuilding: STATE.optPjBuilding
+    },
+    primes: {
+      property: STATE.primeProperty,
+      liability: STATE.liabActive ? STATE.primeLiability : 0,
+      accidents: STATE.accActive ? STATE.primeAccidents : 0,
+      pj: STATE.pjActive ? STATE.primePj : 0,
+      total: STATE.primeProperty + (STATE.liabActive ? STATE.primeLiability : 0) + (STATE.accActive ? STATE.primeAccidents : 0) + (STATE.pjActive ? STATE.primePj : 0)
+    },
+    produits: {
+      property: true,
+      liability: STATE.liabActive,
+      accidents: STATE.accActive,
+      pj: STATE.pjActive
+    },
+    configVersion: "v" + CFG.version,
+    flotte: "'" + CFG.flotte,
+    nbFichiers: STATE.files.length,
+    nomsFichiers: STATE.files.map(f => f.name).join(" | ")
+  };
+  try {
+    const res = await fetch(WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      let msg = "✅ Devis enregistré dans le suivi DAP BE STRONGER.";
+      if (STATE.files.length) {
+        const uploaded = await uploadFiles();
+        const ok = uploaded.filter(u => u.ok).length;
+        msg += `\n\n📎 ${ok}/${STATE.files.length} fichier(s) uploadé(s).`;
+        if (ok < STATE.files.length) msg += "\n⚠ Certains fichiers n'ont pas été transmis (workflow upload pas encore créé ?)";
+      }
+      alert(msg);
+    } else {
+      alert("⚠️ L'envoi a échoué. Le devis est visible localement. Vérifier avec l'admin n8n.");
+    }
+  } catch (e) {
+    alert("⚠️ Impossible de contacter le serveur n8n. Réessayer plus tard.\n\n" + e.message);
+  }
+}
+
+function reset() {
+  if (!confirm("Effacer ce devis et recommencer ?")) return;
+  location.reload();
+}
+
+/* =========================================================================
+   UTILS
+========================================================================= */
+function fmtEUR(n) {
+  if (!n && n !== 0) return "—";
+  return new Intl.NumberFormat("fr-BE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
+}
+</script>
+</body>
+</html>
