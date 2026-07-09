@@ -601,6 +601,7 @@ body {
       </div>
       <div class="info-box">
         Formule : Superficie × ABEX × Coef type × Coef façades
+        &nbsp;·&nbsp; <a href="Grille_d_expertise_Immo_Pack.pdf" target="_blank">📄 Télécharger la grille officielle (PDF)</a>
       </div>
     </div>
 
@@ -619,6 +620,12 @@ body {
           <option value="premier-risque">Premier risque (clause 1348)</option>
         </select>
       </div>
+    </div>
+
+    <div class="field" style="max-width:280px">
+      <label>Nombre de niveaux (rez compris)</label>
+      <input type="number" id="nbNiveaux" placeholder="Ex: 5" oninput="refreshCapitalDisplay()">
+      <span class="hint">Au-delà de 10 niveaux (rez + 9), inspection VIVIUM obligatoire.</span>
     </div>
 
     <div class="result-big">
@@ -779,6 +786,7 @@ body {
           <input type="checkbox" id="liabPjLiee" onchange="calcAll()">
           <span>Ajouter Protection Juridique liée (+10 %)</span>
         </label>
+        <div id="liabWarn"></div>
       </div>
     </div>
 
@@ -891,7 +899,8 @@ const STATE = {
   capitalMethod: "direct",
   capital: 0,
   capitalSource: "",
-  grille: { superficie: 0, abex: 830, type: "simple", facades: "2" },
+  niveaux: 0,
+  grille: { superficie: 0, abex: 1056, type: "simple", facades: "2" },
   annee: 0,
   renovation: "non",
   sp: 0,
@@ -924,7 +933,7 @@ const ELIG_ITEMS = [
   { key: "entites", label: "Building avec <strong>≥ 4 entités</strong> de logement / travail (appartements ou bureaux)" },
   { key: "capital", label: "Capital bâtiment à assurer <strong>&gt; 500 000 € et ≤ 40 000 000 €</strong>" },
   { key: "materiaux", label: "Construction, séparations entre niveaux et escaliers en <strong>matériaux incombustibles</strong>" },
-  { key: "usage", label: "Usage : habitation / bureau / profession libérale. <strong>Surface commerciale ≤ 20 %</strong> (hors pharmacie). Pas d'ateliers ni entrepôts." },
+  { key: "usage", label: "Usage : habitation / bureau / profession libérale. <strong>Surface commerciale ≤ 20 %</strong> — les pharmacies comptent comme commerce ; bureaux et professions libérales non. Pas d'ateliers ni entrepôts." },
   { key: "nonVivium", label: "Le risque <strong>n'est pas déjà assuré</strong> chez VIVIUM ou P&amp;V" }
 ];
 
@@ -1119,6 +1128,7 @@ function updateCapital() {
 }
 
 function refreshCapitalDisplay() {
+  STATE.niveaux = +document.getElementById("nbNiveaux").value || 0;
   const c = STATE.capital;
   document.getElementById("capitalDisplay").textContent = fmtEUR(c);
   const warn = document.getElementById("capitalWarn");
@@ -1136,8 +1146,9 @@ function refreshCapitalDisplay() {
   } else if (c > CFG.eligibility.capitalMax) {
     warn.innerHTML = `<div class="alert alert-error"><span class="alert-icon">⛔</span><div>Capital > ${fmtEUR(CFG.eligibility.capitalMax)} : hors scope, consultation VIVIUM obligatoire.</div></div>`;
     btn.disabled = true;
-  } else if (c > 15_000_000) {
-    warn.innerHTML = `<div class="alert alert-warn"><span class="alert-icon">ℹ️</span><div>Capital > 15 M€ : inspection obligatoire par un Risk Control Consultant VIVIUM (clause ${CFG.clauses.inspectionRCC}).</div></div>`;
+  } else if (c > 15_000_000 || STATE.niveaux > 10) {
+    const motif = c > 15_000_000 ? "Capital > 15 M€" : "Bâtiment de plus de 10 niveaux (rez + 9)";
+    warn.innerHTML = `<div class="alert alert-warn"><span class="alert-icon">ℹ️</span><div>${motif} : inspection obligatoire par un Risk Control Consultant VIVIUM (clause ${CFG.clauses.inspectionRCC}).</div></div>`;
   }
   document.getElementById("capitalHint").textContent = hint;
 }
@@ -1171,9 +1182,13 @@ function determineType() {
   const isType1 = age <= 20 || STATE.renovation === "oui";
   STATE.typePropriete = isType1 ? "type1" : "type2";
   display.style.display = "block";
-  display.innerHTML = isType1
+  let typeHtml = isType1
     ? `✅ <strong>Property Type 1</strong> — bâtiment ≤ 20 ans ou rénové récemment, S/P < 30 %`
     : `ℹ️ <strong>Property Type 2</strong> — bâtiment > 20 ans sans rénovation, S/P < 30 %`;
+  if (!isType1 && STATE.sp >= 20) {
+    typeHtml += `<br>⚠️ S/P ≥ 20 % : en Type 2, la clause « Tous Risques Sauf » (${CFG.clauses.tousRisquesSauf}) n'est <strong>pas disponible</strong> (accordée uniquement si S/P < 20 %).`;
+  }
+  display.innerHTML = typeHtml;
 
   // Look up indicative taux
   const table = CFG.property[STATE.typePropriete];
@@ -1280,13 +1295,19 @@ function calcAll() {
   STATE.liabSyndic = document.getElementById("liabSyndic").value;
   STATE.liabPjLiee = document.getElementById("liabPjLiee").checked;
   STATE.primeLiability = 0;
+  const liabWarn = document.getElementById("liabWarn");
+  liabWarn.innerHTML = "";
   if (STATE.liabActive && STATE.liabNbApt > 0) {
-    const tranche = CFG.liability.tranches.find(t => STATE.liabNbApt < t.maxApt)
-                 || CFG.liability.tranches[CFG.liability.tranches.length - 1];
-    let p = tranche.prime;
-    if (STATE.liabPjLiee) p *= 1 + CFG.liability.majorations.pjLiee;
-    if (STATE.liabSyndic === "nonpro") p *= 1 + CFG.liability.majorations.syndicNonPro;
-    STATE.primeLiability = Math.round(p);
+    const tranche = CFG.liability.tranches.find(t => STATE.liabNbApt < t.maxApt);
+    if (!tranche) {
+      // ≥ 200 appartements : hors tableau tarifaire de l'accord V4
+      liabWarn.innerHTML = `<div class="alert alert-error"><span class="alert-icon">⛔</span><div><strong>≥ 200 appartements</strong> : hors tableau tarifaire BE STRONGER — consultation VIVIUM obligatoire. Prime non calculée.</div></div>`;
+    } else {
+      let p = tranche.prime;
+      if (STATE.liabPjLiee) p *= 1 + CFG.liability.majorations.pjLiee;
+      if (STATE.liabSyndic === "nonpro") p *= 1 + CFG.liability.majorations.syndicNonPro;
+      STATE.primeLiability = Math.round(p);
+    }
   }
 
   // ACCIDENTS
@@ -1343,7 +1364,7 @@ function renderRecap() {
     <tr class="total"><td colspan="2">Total HT annuel</td><td>${fmtEUR(totalHT)}</td></tr>
   `;
   document.getElementById("totalHT").textContent = fmtEUR(totalHT);
-  document.getElementById("totalTTC").textContent = `≈ ${fmtEUR(Math.round(totalTTC))} TTC (incendie/RC/PJ 9,25 % · accidents 4,40 %)`;
+  document.getElementById("totalTTC").textContent = `≈ ${fmtEUR(Math.round(totalTTC))} TTC (incendie ${(CFG.taxes.incendie*100).toFixed(2).replace(".", ",")} % · RC/PJ ${(CFG.taxes.rc*100).toFixed(2).replace(".", ",")} % · accidents ${(CFG.taxes.accidents*100).toFixed(2).replace(".", ",")} %)`;
 
   // Bonus Business Deal
   const bonusBox = document.getElementById("bonusBox");
@@ -1688,7 +1709,7 @@ function exportPDF() {
   const mentions = [
     `Cette estimation est indicative et n'engage pas VIVIUM. La souscription officielle doit être réalisée via Connect Value VIVIUM. Le numéro de flotte BE STRONGER ${CFG.flotte} doit être mentionné sur chaque demande d'assurance. Accord spécial de coopération BE STRONGER ↔ VIVIUM signé le 06/03/2026.`,
     `Clauses applicables : ${Object.values(CFG.clauses).join(", ")}.`,
-    `Taxes appliquées : 9,25 % sur incendie, RC et protection juridique ; 4,40 % sur accidents vie privée. Configuration tarifaire version ${CFG.version}.`
+    `Taxes et cotisations appliquées : ${(CFG.taxes.incendie*100).toFixed(2).replace(".", ",")} % sur incendie (taxe 9,25 % + cotisation INAMI 6,56 %), ${(CFG.taxes.rc*100).toFixed(2).replace(".", ",")} % sur RC et protection juridique, ${(CFG.taxes.accidents*100).toFixed(2).replace(".", ",")} % sur accidents vie privée. Configuration tarifaire version ${CFG.version}.`
   ];
   mentions.forEach(m => {
     const lines = doc.splitTextToSize(m, PAGE_W - 2*MARGIN);
@@ -1723,6 +1744,7 @@ async function sendToN8n() {
     eligible: STATE.eligible,
     capital: STATE.capital,
     capitalSource: STATE.capitalSource,
+    niveaux: STATE.niveaux,
     annee: STATE.annee,
     renovation: STATE.renovation,
     sp: STATE.sp,

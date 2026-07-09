@@ -6,7 +6,7 @@
  * Ne pas toucher au HTML. Incrémenter "version" à chaque révision.
  */
 const VIVIUM_CONFIG = {
-  version: "2026-07-09",
+  version: "2026-07-09.2",
   flotte: "800032",
   // Souscription incendie dédiée DAP (source : fiche Vivium guide courtier)
   contactHorsScope: "henri.marroy@vivium.be",
@@ -14,7 +14,7 @@ const VIVIUM_CONFIG = {
   commission: {
     property: 0.27,
     liability: 0.20,
-    accidents: 0.20,
+    accidents: 0.20, // non précisée dans l'accord V4 — hypothèse à confirmer
     pj: 0.20
   },
 
@@ -134,10 +134,11 @@ const VIVIUM_CONFIG = {
     inspectionRCC: "1310"
   },
 
-  // Taxes Belgique (estimations à valider par DAP avant production)
-  // Incendie : 9,25 % — à confirmer par l'utilisateur
+  // Taxes & cotisations Belgique
+  // Incendie : 9,25 % taxe + 6,56 % cotisation INAMI = 15,81 % (sources : SPF Finances, INAMI)
+  // RC / accidents / PJ : à faire confirmer par la compta (avis d'échéance VIVIUM)
   taxes: {
-    incendie: 0.0925,
+    incendie: 0.1581,
     rc: 0.0925,
     accidents: 0.0440,
     pj: 0.0925
@@ -145,7 +146,7 @@ const VIVIUM_CONFIG = {
 
   // Grille d'évaluation capital BE STRONGER (réimplémentation de l'Excel Immo Pack)
   grilleCapital: {
-    abexParDefaut: 830,
+    abexParDefaut: 1056, // indice S1/2026 — mettre à jour à chaque révision semestrielle (janvier/juillet)
     coefType: {
       simple: 1.80,
       luxueux: 1.95
