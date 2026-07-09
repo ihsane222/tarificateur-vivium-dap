@@ -6,9 +6,10 @@
  * Ne pas toucher au HTML. Incrémenter "version" à chaque révision.
  */
 const VIVIUM_CONFIG = {
-  version: "2026-03-06",
+  version: "2026-07-09",
   flotte: "800032",
-  contactHorsScope: "boasupport@portima.com",
+  // Souscription incendie dédiée DAP (source : fiche Vivium guide courtier)
+  contactHorsScope: "henri.marroy@vivium.be",
 
   commission: {
     property: 0.27,
