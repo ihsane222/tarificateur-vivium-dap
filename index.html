@@ -437,6 +437,220 @@ body {
 }
 .file-chip .file-remove:hover { background: var(--red-soft); }
 .hidden { display: none !important; }
+
+/* ---- Référence de clause + fenêtre « i » ---- */
+.clause-ref {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--blue-soft);
+  color: var(--navy);
+  border: 1px solid #c9ddec;
+  border-radius: 20px;
+  padding: 1px 9px 1px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+  vertical-align: baseline;
+}
+.clause-ref:hover { background: var(--navy); color: white; border-color: var(--navy); }
+.clause-ref .i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: white;
+  font-size: 0.62rem;
+  font-weight: 700;
+  font-style: italic;
+  font-family: Georgia, serif;
+  flex-shrink: 0;
+}
+.clause-ref:hover .i { background: white; color: var(--navy); }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 53, 82, 0.55);
+  backdrop-filter: blur(3px);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 16px;
+  overflow-y: auto;
+}
+.modal {
+  background: white;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  max-width: 720px;
+  width: 100%;
+  margin: auto;
+}
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 26px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-head .eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.modal-head h3 { color: var(--navy); font-size: 1.12rem; line-height: 1.3; }
+.modal-close {
+  background: var(--bg);
+  border: none;
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  font-size: 1.2rem;
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.modal-close:hover { background: var(--red-soft); color: var(--red); }
+.modal-body { padding: 20px 26px 26px; font-size: 0.88rem; }
+.modal-body .resume {
+  background: var(--blue-soft);
+  border-radius: 10px;
+  padding: 14px 16px;
+  color: var(--navy);
+  margin-bottom: 16px;
+}
+.modal-body ul { list-style: none; margin: 0 0 16px; }
+.modal-body ul li {
+  position: relative;
+  padding: 6px 0 6px 20px;
+  border-bottom: 1px solid var(--border);
+  line-height: 1.55;
+}
+.modal-body ul li:last-child { border-bottom: none; }
+.modal-body ul li::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 14px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+.modal-body .cond {
+  border-left: 3px solid var(--navy);
+  background: var(--bg);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 12px;
+  line-height: 1.55;
+}
+.modal-body .cond .lbl {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.modal-source { font-size: 0.75rem; color: var(--text-muted); margin-top: 14px; }
+
+/* ---- Tableaux de garanties (étape 4) ---- */
+.gar-toggle {
+  background: none;
+  border: none;
+  color: var(--navy);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px 0 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.gar-panel { margin-top: 12px; }
+.gar-meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin-bottom: 12px;
+}
+.gar-meta strong { color: var(--navy); }
+.gar-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.gar-table th {
+  background: var(--blue-soft);
+  color: var(--navy);
+  text-align: left;
+  padding: 8px 10px;
+  font-weight: 600;
+  font-size: 0.76rem;
+}
+.gar-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.gar-table td:first-child { color: var(--text-muted); }
+.gar-table td strong { color: var(--navy); }
+.gar-scroll { overflow-x: auto; }
+
+/* ---- Contacts & documents ---- */
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+}
+.contact-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  background: white;
+}
+.contact-card.primaire { border-color: var(--accent); background: #fff8f1; }
+.contact-card .nom { font-weight: 700; color: var(--navy); font-size: 0.92rem; }
+.contact-card .role { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 8px; }
+.contact-card a { color: var(--navy); font-size: 0.82rem; text-decoration: none; display: block; }
+.contact-card a:hover { text-decoration: underline; }
+
+.doc-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.15s;
+}
+.doc-card:hover { border-color: var(--navy); background: var(--blue-soft); }
+.doc-card .ico { font-size: 1.4rem; line-height: 1; flex-shrink: 0; }
+.doc-card .titre { font-weight: 700; color: var(--navy); font-size: 0.9rem; }
+.doc-card .detail { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; margin-top: 3px; }
+.doc-card .conf {
+  display: inline-block;
+  background: var(--yellow-soft);
+  color: #854d0e;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  margin-top: 6px;
+}
+
 .footer-note {
   text-align: center;
   font-size: 0.75rem;
@@ -471,8 +685,9 @@ body {
         <div class="subtitle">Pack Immo · Accord spécial BE STRONGER <span class="badge" id="cfgVersion">v—</span></div>
       </div>
     </div>
-    <div>
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
       <span class="badge badge-accent">Flotte <span id="cfgFlotte">—</span></span>
+      <button class="btn btn-secondary" style="padding:8px 14px; font-size:0.8rem;" onclick="openContacts()">☎️ Contacts VIVIUM</button>
     </div>
   </div>
 
@@ -498,7 +713,7 @@ body {
     <div class="hero-grid">
       <div class="hero-card">
         <h3>Pour qui ?</h3>
-        <p>Buildings ≥ 4 entités, capital &gt; 500 k€, matériaux incombustibles, S/P &lt; 30 %.</p>
+        <p>Buildings ≥ 4 entités, capital ≥ 500 k€, matériaux incombustibles, S/P &lt; 30 %.</p>
       </div>
       <div class="hero-card">
         <h3>Quels produits ?</h3>
@@ -619,13 +834,22 @@ body {
           <option value="expertise">Expertise / procuration évaluation (clause 1311)</option>
           <option value="premier-risque">Premier risque (clause 1348)</option>
         </select>
+        <span class="hint">Ce que chaque méthode implique en cas de sinistre :
+          <span class="clause-ref" onclick="openClause('1819')">1819<span class="i">i</span></span>
+          <span class="clause-ref" onclick="openClause('1360')">1360<span class="i">i</span></span>
+          <span class="clause-ref" onclick="openClause('1361')">1361<span class="i">i</span></span>
+          <span class="clause-ref" onclick="openClause('1311')">1311<span class="i">i</span></span>
+          <span class="clause-ref" onclick="openClause('1348')">1348<span class="i">i</span></span>
+        </span>
       </div>
     </div>
 
     <div class="field" style="max-width:280px">
       <label>Nombre de niveaux (rez compris)</label>
       <input type="number" id="nbNiveaux" placeholder="Ex: 5" oninput="refreshCapitalDisplay()">
-      <span class="hint">Au-delà de 10 niveaux (rez + 9), inspection VIVIUM obligatoire.</span>
+      <span class="hint">Au-delà de 10 niveaux (rez + 9), inspection VIVIUM obligatoire
+        <span class="clause-ref" onclick="openClause('1310')">1310<span class="i">i</span></span>
+      </span>
     </div>
 
     <div class="result-big">
@@ -677,6 +901,16 @@ body {
 
     <div id="typeDisplay" class="info-box" style="display:none;"></div>
 
+    <div class="info-box">
+      <strong>Structure du contrat Property</strong> — conditions générales « VIVIUM Immeuble » (produit 293), complétées par :
+      <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:6px;">
+        <span class="clause-ref" onclick="openClause('1420')">Masterclause Building 1420<span class="i">i</span></span>
+        <span class="clause-ref" onclick="openClause('1354')">Pertes indirectes 10 % — 1354<span class="i">i</span></span>
+        <span class="clause-ref" onclick="openClause('1820')">Tous Risques Sauf 1820<span class="i">i</span></span>
+        <span class="clause-ref" onclick="openClause('BS')">Immo Pack by BE STRONGER<span class="i">i</span></span>
+      </div>
+    </div>
+
     <h3 style="color:var(--navy); font-size:1rem; margin:24px 0 12px;">📎 Pièces du dossier (en cas de reprise)</h3>
     <div class="field">
       <div id="dropZone" class="drop-zone">
@@ -702,6 +936,11 @@ body {
           <option value="quintuple">× 5 (−15 %)</option>
           <option value="anglaise">Anglaise (+5 % conseillé)</option>
         </select>
+        <span class="hint">Montants exacts par option :
+          <span class="clause-ref" onclick="openClause('FR2')">× 2<span class="i">i</span></span>
+          <span class="clause-ref" onclick="openClause('FR5')">× 5<span class="i">i</span></span>
+          <span class="clause-ref" onclick="openClause('FRA')">anglaise<span class="i">i</span></span>
+        </span>
       </div>
       <div class="field">
         <label>Abandon de recours locataires/occupants ?</label>
@@ -710,13 +949,18 @@ body {
           <option value="proprietairesMinoritaires">Oui — propriétaires ≤ 50 % des entités (+25 %)</option>
           <option value="proprietairesMajoritaires">Oui — propriétaires &gt; 50 % des entités (+12,5 %)</option>
         </select>
+        <span class="hint">Portée de la renonciation
+          <span class="clause-ref" onclick="openClause('1051')">1051<span class="i">i</span></span>
+        </span>
       </div>
     </div>
 
     <div class="checkbox-list">
       <label class="check-item" onclick="this.classList.toggle('checked')">
         <input type="checkbox" id="optBris" onchange="calcProperty()">
-        <span><strong>Bris de machine</strong> — +100 € HT fixe (clauses 1764-1765)</span>
+        <span><strong>Bris de machine</strong> — +100 € HT fixe
+          <span class="clause-ref" onclick="event.preventDefault(); event.stopPropagation(); openClause('1764-1765')">1764-1765<span class="i">i</span></span>
+        </span>
       </label>
       <label class="check-item" onclick="this.classList.toggle('checked')">
         <input type="checkbox" id="optPjBuilding" onchange="calcProperty()">
@@ -758,7 +1002,7 @@ body {
   <!-- ============ ÉCRAN 4 — PRODUITS COMPLÉMENTAIRES ============ -->
   <div class="card step hidden" data-step="4">
     <h2>Étape 4 — Produits complémentaires</h2>
-    <div class="card-intro">Activez les produits supplémentaires du pack. Le bonus Business Deal (10 % si S/P ≤ 30 %) s'active quand Property + Liability sont combinés.</div>
+    <div class="card-intro">Activez les produits supplémentaires du pack. Le bonus Business Deal (10 % si S/P ≤ 30 %) s'active quand Property + Liability sont combinés. Chaque produit détaille ci-dessous les montants réellement assurés au titre de la convention BE STRONGER — utilisables tels quels en argumentaire client.</div>
 
     <!-- LIABILITY -->
     <div class="toggle-card" id="cardLiab">
@@ -787,6 +1031,8 @@ body {
           <span>Ajouter Protection Juridique liée (+10 %)</span>
         </label>
         <div id="liabWarn"></div>
+        <button type="button" class="gar-toggle" onclick="toggleGar('liab', this)">▸ Voir le détail des garanties</button>
+        <div class="gar-panel hidden" id="garLiab"></div>
       </div>
     </div>
 
@@ -804,6 +1050,8 @@ body {
           <input type="number" id="accNbPers" placeholder="Ex: 12" oninput="calcAll()">
           <span class="hint">Personnes susceptibles d'accomplir des tâches dans les parties communes. Liste à tenir à jour par le syndic.</span>
         </div>
+        <button type="button" class="gar-toggle" onclick="toggleGar('acc', this)">▸ Voir le détail des garanties</button>
+        <div class="gar-panel hidden" id="garAcc"></div>
       </div>
     </div>
 
@@ -823,8 +1071,14 @@ body {
             <option value="allin">All-in — prime min 180 €</option>
           </select>
         </div>
+        <button type="button" class="gar-toggle" onclick="toggleGar('pj', this)">▸ Voir le détail des garanties et des délais d'attente</button>
+        <div class="gar-panel hidden" id="garPj"></div>
       </div>
     </div>
+
+    <h3 style="color:var(--navy); font-size:1rem; margin:28px 0 12px;">📚 Documents de référence</h3>
+    <div class="card-intro" style="margin-bottom:12px;">La convention de partenariat et le clausier complet, pour vérifier une garantie ou répondre à une question client en direct.</div>
+    <div id="docsList"></div>
 
     <div class="btn-nav">
       <button class="btn btn-secondary" onclick="prev()">← Retour</button>
@@ -861,10 +1115,14 @@ body {
       <span class="alert-icon">⚠️</span>
       <div>
         <strong>Ceci est une estimation indicative.</strong> Le tarif définitif et la souscription
-        officielle doivent être réalisés via Connect Value. Taxes appliquées : 9,25 % sur incendie,
-        RC et PJ ; 4,40 % sur accidents vie privée.
+        officielle doivent être réalisés via Connect Value.
+        <div style="margin-top:6px;" id="recapNoteTaxes"></div>
       </div>
     </div>
+
+    <h3 style="color:var(--navy); font-size:1rem; margin:28px 0 6px;">☎️ Faire valider la proposition chez VIVIUM</h3>
+    <div class="card-intro" style="margin-bottom:12px;">Canal d'accès direct communiqué par Nelly Van de Pontsele. Mentionner la flotte <strong id="recapFlotteContact">—</strong> et joindre les statistiques sinistres 5 ans, l'offre remise, les options choisies et la méthode d'évaluation du capital.</div>
+    <div class="contact-grid" id="contactsRecap"></div>
 
     <div class="btn-nav" style="flex-wrap:wrap;">
       <button class="btn btn-secondary" onclick="prev()">← Retour</button>
@@ -875,6 +1133,8 @@ body {
       </div>
     </div>
   </div>
+
+  <div id="modalHost"></div>
 
   <div class="footer-note">
     Outil interne DAP · Tarificateur VIVIUM Building Pack BE STRONGER<br>
@@ -910,6 +1170,7 @@ const STATE = {
   optAbandon: "non",
   optBris: false,
   optPjBuilding: false,
+  primePjBuilding: 0,
   tauxIndicatif: 0,
   tauxApplique: 0,
   motifDerogation: "",
@@ -931,7 +1192,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 Mo
 
 const ELIG_ITEMS = [
   { key: "entites", label: "Building avec <strong>≥ 4 entités</strong> de logement / travail (appartements ou bureaux)" },
-  { key: "capital", label: "Capital bâtiment à assurer <strong>&gt; 500 000 € et ≤ 40 000 000 €</strong>" },
+  { key: "capital", label: "Capital bâtiment à assurer <strong>≥ 500 000 € et ≤ 40 000 000 €</strong>" },
   { key: "materiaux", label: "Construction, séparations entre niveaux et escaliers en <strong>matériaux incombustibles</strong>" },
   { key: "usage", label: "Usage : habitation / bureau / profession libérale. <strong>Surface commerciale ≤ 20 %</strong> — les pharmacies comptent comme commerce ; bureaux et professions libérales non. Pas d'ateliers ni entrepôts." },
   { key: "nonVivium", label: "Le risque <strong>n'est pas déjà assuré</strong> chez VIVIUM ou P&amp;V" }
@@ -967,8 +1228,146 @@ document.addEventListener("DOMContentLoaded", () => {
     handleFiles(e.dataTransfer.files);
   });
 
+  renderDocs();
+  renderContacts();
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
   showStep(0);
 });
+
+/* =========================================================================
+   CLAUSIER, GARANTIES, CONTACTS, DOCUMENTS
+========================================================================= */
+function clauseRef(key, label) {
+  const c = CFG.clausier[key];
+  if (!c) return label || key;
+  const txt = label || c.num;
+  return `<span class="clause-ref" onclick="event.stopPropagation(); openClause('${key}')">${txt}<span class="i">i</span></span>`;
+}
+
+function openModal(eyebrow, titre, bodyHtml) {
+  document.getElementById("modalHost").innerHTML = `
+    <div class="modal-backdrop" onclick="if (event.target === this) closeModal()">
+      <div class="modal" role="dialog" aria-modal="true">
+        <div class="modal-head">
+          <div>
+            <div class="eyebrow">${eyebrow}</div>
+            <h3>${titre}</h3>
+          </div>
+          <button class="modal-close" onclick="closeModal()" aria-label="Fermer">×</button>
+        </div>
+        <div class="modal-body">${bodyHtml}</div>
+      </div>
+    </div>`;
+  document.body.style.overflow = "hidden";
+}
+
+function closeModal() {
+  document.getElementById("modalHost").innerHTML = "";
+  document.body.style.overflow = "";
+}
+
+function openClause(key) {
+  const c = CFG.clausier[key];
+  if (!c) return;
+  let html = `<div class="resume">${c.resume}</div>`;
+  if (c.points && c.points.length) {
+    html += `<ul>${c.points.map(pt => `<li>${pt}</li>`).join("")}</ul>`;
+  }
+  if (c.condition) {
+    html += `<div class="cond"><span class="lbl">Conditions d'application</span>${c.condition}</div>`;
+  }
+  if (c.alerte) {
+    html += `<div class="alert alert-warn" style="margin-top:12px;"><span class="alert-icon">⚠️</span><div>${c.alerte}</div></div>`;
+  }
+  html += `<div class="modal-source">Source : clausier « Clauses IMMO PACK by BE STRONGER » et accord spécial de coopération BE STRONGER ↔ VIVIUM du 06/03/2026 (V4). Résumé à usage interne — seul le texte contractuel remis au client fait foi.</div>`;
+  openModal(`Clause ${c.num}`, c.titre, html);
+}
+
+function openContacts() {
+  const html = `
+    <div class="resume">Canal d'accès direct VIVIUM pour faire valider une proposition avant remise au client. Mentionner la flotte BE STRONGER <strong>${CFG.flotte}</strong> sur chaque demande.</div>
+    <div class="contact-grid">${contactCards()}</div>
+    <div class="cond" style="margin-top:16px;"><span class="lbl">À joindre à la demande d'assurance</span>
+      Statistiques sinistres des 5 dernières années · offre remise au client · options choisies · méthode utilisée pour déterminer le capital à assurer.</div>`;
+  openModal("Contacts", "Faire valider la proposition chez VIVIUM", html);
+}
+
+function contactCards() {
+  return CFG.contacts.map(c => `
+    <div class="contact-card${c.primaire ? " primaire" : ""}">
+      <div class="nom">${c.nom}</div>
+      <div class="role">${c.role}</div>
+      <a href="mailto:${c.email}">✉️ ${c.email}</a>
+      <a href="tel:${c.tel.replace(/[^0-9+]/g, "")}">☎️ ${c.tel}</a>
+    </div>`).join("");
+}
+
+function renderContacts() {
+  const el = document.getElementById("contactsRecap");
+  if (el) el.innerHTML = contactCards();
+}
+
+function renderDocs() {
+  const el = document.getElementById("docsList");
+  if (!el) return;
+  el.innerHTML = CFG.documents.filter(d => d.disponible && d.fichier).map(d => `
+    <a class="doc-card" href="${d.fichier}" target="_blank" rel="noopener">
+      <span class="ico">${d.icone}</span>
+      <span>
+        <span class="titre">${d.titre}</span>
+        <span class="detail">${d.detail}</span>
+        ${d.confidentiel ? `<span class="conf">USAGE INTERNE DAP — NE PAS DIFFUSER AU CLIENT</span>` : ""}
+      </span>
+    </a>`).join("");
+}
+
+function garTable(cols, lignes) {
+  return `<div class="gar-scroll"><table class="gar-table">
+    <thead><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead>
+    <tbody>${lignes.map(r => `<tr>${r.map((cell, i) => i === 0 ? `<td>${cell}</td>` : `<td><strong>${cell}</strong></td>`).join("")}</tr>`).join("")}</tbody>
+  </table></div>`;
+}
+
+function garHtml(which) {
+  if (which === "liab") {
+    const g = CFG.garanties.liability;
+    return `<div class="gar-meta">
+        <strong>${g.cg}</strong><br>
+        Preneur : ${g.preneur}.<br>
+        Assurés : ${g.assures}<br>
+        Activité assurée : ${g.activite}.
+      </div>
+      ${garTable(["Garantie", "Montant assuré"], g.lignes)}
+      <div class="gar-meta" style="margin-top:10px;">⚠️ ${g.exclusions}</div>`;
+  }
+  if (which === "acc") {
+    const g = CFG.garanties.accidents;
+    return `<div class="gar-meta">
+        <strong>${g.cg}</strong><br>
+        Preneur : ${g.preneur}.<br>
+        Assurés : ${g.assures}<br>
+        Objet : ${g.activite}.
+      </div>
+      ${garTable(["Garantie", "Montant assuré"], g.lignes)}
+      <div class="gar-meta" style="margin-top:10px;">📋 ${g.obligation}</div>`;
+  }
+  if (which === "pj") {
+    const g = CFG.garanties.pj;
+    return `<div class="gar-meta"><strong>${g.cg}</strong><br>Preneur : ${g.preneur}.</div>
+      ${garTable(g.colonnes, g.lignes)}
+      <div class="gar-meta" style="margin-top:10px;">Les montants « — » ne sont pas couverts en formule First. Les délais d'attente courent à partir de la prise d'effet du contrat.</div>`;
+  }
+  return "";
+}
+
+function toggleGar(which, btn) {
+  const panel = document.getElementById("gar" + which.charAt(0).toUpperCase() + which.slice(1));
+  const open = panel.classList.contains("hidden");
+  if (open && !panel.innerHTML) panel.innerHTML = garHtml(which);
+  panel.classList.toggle("hidden", !open);
+  btn.textContent = (open ? "▾ Masquer le détail" : "▸ Voir le détail") + (which === "pj" ? " des garanties et des délais d'attente" : " des garanties");
+}
 
 function handleFiles(fileList) {
   for (const f of fileList) {
@@ -1140,15 +1539,15 @@ function refreshCapitalDisplay() {
   if (c <= 0) {
     hint = "Renseignez une valeur pour continuer";
     btn.disabled = true;
-  } else if (c <= CFG.eligibility.capitalMin) {
-    warn.innerHTML = `<div class="alert alert-error"><span class="alert-icon">⛔</span><div>Capital ≤ ${fmtEUR(CFG.eligibility.capitalMin)} : hors scope BE STRONGER.</div></div>`;
+  } else if (c < CFG.eligibility.capitalMin) {
+    warn.innerHTML = `<div class="alert alert-error"><span class="alert-icon">⛔</span><div>Capital &lt; ${fmtEUR(CFG.eligibility.capitalMin)} : hors scope BE STRONGER.</div></div>`;
     btn.disabled = true;
   } else if (c > CFG.eligibility.capitalMax) {
     warn.innerHTML = `<div class="alert alert-error"><span class="alert-icon">⛔</span><div>Capital > ${fmtEUR(CFG.eligibility.capitalMax)} : hors scope, consultation VIVIUM obligatoire.</div></div>`;
     btn.disabled = true;
   } else if (c > 15_000_000 || STATE.niveaux > 10) {
     const motif = c > 15_000_000 ? "Capital > 15 M€" : "Bâtiment de plus de 10 niveaux (rez + 9)";
-    warn.innerHTML = `<div class="alert alert-warn"><span class="alert-icon">ℹ️</span><div>${motif} : inspection obligatoire par un Risk Control Consultant VIVIUM (clause ${CFG.clauses.inspectionRCC}).</div></div>`;
+    warn.innerHTML = `<div class="alert alert-warn"><span class="alert-icon">ℹ️</span><div>${motif} : inspection obligatoire par un Risk Control Consultant VIVIUM. ${clauseRef("1310", "Clause 1310")}</div></div>`;
   }
   document.getElementById("capitalHint").textContent = hint;
 }
@@ -1183,10 +1582,12 @@ function determineType() {
   STATE.typePropriete = isType1 ? "type1" : "type2";
   display.style.display = "block";
   let typeHtml = isType1
-    ? `✅ <strong>Property Type 1</strong> — bâtiment ≤ 20 ans ou rénové récemment, S/P < 30 %`
-    : `ℹ️ <strong>Property Type 2</strong> — bâtiment > 20 ans sans rénovation, S/P < 30 %`;
-  if (!isType1 && STATE.sp >= 20) {
-    typeHtml += `<br>⚠️ S/P ≥ 20 % : en Type 2, la clause « Tous Risques Sauf » (${CFG.clauses.tousRisquesSauf}) n'est <strong>pas disponible</strong> (accordée uniquement si S/P < 20 %).`;
+    ? `✅ <strong>Property Type 1</strong> — bâtiment ≤ 20 ans ou rénové récemment, S/P &lt; 30 %. Clause « Tous Risques Sauf » accordée. ${clauseRef("1820", "1820")}`
+    : `ℹ️ <strong>Property Type 2</strong> — bâtiment &gt; 20 ans sans rénovation, S/P &lt; 30 %.`;
+  if (!isType1) {
+    typeHtml += STATE.sp >= 20
+      ? `<br>⚠️ S/P ≥ 20 % : en Type 2, la clause « Tous Risques Sauf » n'est <strong>pas disponible</strong> (accordée uniquement si S/P &lt; 20 %) — l'offre doit être présentée en périls dénommés. ${clauseRef("1820", "1820")}`
+      : `<br>✅ S/P &lt; 20 % : la clause « Tous Risques Sauf » reste accordée en Type 2. ${clauseRef("1820", "1820")}`;
   }
   display.innerHTML = typeHtml;
 
@@ -1247,6 +1648,7 @@ function calcProperty() {
   // Calculation
   if (blocking || !STATE.capital || !STATE.tauxApplique) {
     STATE.primeProperty = 0;
+    STATE.primePjBuilding = 0;
     renderPrimeProperty();
     return;
   }
@@ -1257,11 +1659,16 @@ function calcProperty() {
     prime *= CFG.property.options.abandonRecours[STATE.optAbandon].coef;
   }
   if (STATE.optBris) prime += CFG.property.options.brisMachine.surprimeFixe;
+
+  // La PJ bâtiment est comprise dans la prime Property mais ne supporte que la
+  // taxe de 9,60 % (pas la cotisation INAMI) — on la garde isolée pour le calcul
+  // des taxes. Vérifié sur l'offre VIVIUM 12.161.011 du 06/07/2026.
+  STATE.primePjBuilding = 0;
   if (STATE.optPjBuilding) {
     const opt = CFG.property.options.pjBuilding;
     const tauxPj = STATE.capital >= opt.seuilCapital ? opt.tauxGrosCapital : opt.tauxBase;
-    const primePj = Math.max(STATE.capital * tauxPj, opt.primeMinimum);
-    prime += primePj;
+    STATE.primePjBuilding = Math.round(Math.max(STATE.capital * tauxPj, opt.primeMinimum));
+    prime += STATE.primePjBuilding;
   }
   STATE.primeProperty = Math.round(prime);
   renderPrimeProperty();
@@ -1351,11 +1758,7 @@ function renderRecap() {
     rows.push({ produit: "Protection Juridique ACP", base: `Formule ${STATE.pjFormule.toUpperCase()}`, prime: STATE.primePj });
   }
   const totalHT = rows.reduce((s, r) => s + r.prime, 0);
-  const totalTaxes =
-      STATE.primeProperty * CFG.taxes.incendie
-    + (STATE.liabActive ? STATE.primeLiability * CFG.taxes.rc : 0)
-    + (STATE.accActive ? STATE.primeAccidents * CFG.taxes.accidents : 0)
-    + (STATE.pjActive ? STATE.primePj * CFG.taxes.pj : 0);
+  const totalTaxes = calcTaxes();
   const totalTTC = totalHT + totalTaxes;
 
   document.getElementById("recapBody").innerHTML = rows.map(r => `
@@ -1364,7 +1767,7 @@ function renderRecap() {
     <tr class="total"><td colspan="2">Total HT annuel</td><td>${fmtEUR(totalHT)}</td></tr>
   `;
   document.getElementById("totalHT").textContent = fmtEUR(totalHT);
-  document.getElementById("totalTTC").textContent = `≈ ${fmtEUR(Math.round(totalTTC))} TTC (incendie ${(CFG.taxes.incendie*100).toFixed(2).replace(".", ",")} % · RC/PJ ${(CFG.taxes.rc*100).toFixed(2).replace(".", ",")} % · accidents ${(CFG.taxes.accidents*100).toFixed(2).replace(".", ",")} %)`;
+  document.getElementById("totalTTC").textContent = `≈ ${fmtEUR(Math.round(totalTTC))} TTC — incendie ${pct(CFG.taxes.incendie)} · RC ${pct(CFG.taxes.rc)} · PJ ${pct(CFG.taxes.pj)} · accidents ${pct(CFG.taxes.accidents)}`;
 
   // Bonus Business Deal
   const bonusBox = document.getElementById("bonusBox");
@@ -1376,7 +1779,62 @@ function renderRecap() {
   }
 
   document.getElementById("recapFlotte").textContent = CFG.flotte;
-  document.getElementById("recapClauses").textContent = Object.values(CFG.clauses).join(" · ");
+  document.getElementById("recapFlotteContact").textContent = CFG.flotte;
+  document.getElementById("recapClauses").innerHTML = clausesApplicables()
+    .map(k => clauseRef(k))
+    .join(" ");
+  document.getElementById("recapNoteTaxes").innerHTML = CFG.noteTaxes;
+}
+
+function pct(x) { return (x * 100).toFixed(2).replace(".", ",") + " %"; }
+
+/**
+ * Taxes dues sur le devis courant.
+ * L'incendie supporte taxe 9,60 % + cotisation INAMI 6,50 % = 16,10 %.
+ * La PJ bâtiment, bien qu'incluse dans la prime Property, n'est taxée qu'à 9,60 %.
+ */
+function calcTaxes() {
+  const propertyIncendie = Math.max(0, STATE.primeProperty - (STATE.primePjBuilding || 0));
+  return propertyIncendie * CFG.taxes.incendie
+    + (STATE.primePjBuilding || 0) * CFG.taxes.pj
+    + (STATE.liabActive ? STATE.primeLiability * CFG.taxes.rc : 0)
+    + (STATE.accActive ? STATE.primeAccidents * CFG.taxes.accidents : 0)
+    + (STATE.pjActive ? STATE.primePj * CFG.taxes.pj : 0);
+}
+
+/**
+ * Clauses réellement reprises dans le contrat, compte tenu des choix du devis.
+ * Sert à l'affichage du récap et aux mentions du PDF.
+ */
+function clausesApplicables() {
+  const keys = ["1420", "1354", "BS"];
+
+  // Tous Risques Sauf : systématique en Type 1, conditionnée au S/P < 20 % en Type 2
+  if (STATE.typePropriete === "type1" || (STATE.typePropriete === "type2" && STATE.sp < 20)) {
+    keys.push("1820");
+  }
+
+  // Options Property
+  const fr = CFG.property.options.franchise[STATE.optFranchise];
+  if (fr && fr.clause) keys.push(fr.clause);
+  if (STATE.optAbandon !== "non") keys.push("1051");
+  if (STATE.optBris) keys.push("1764-1765");
+
+  // Méthode de détermination du capital
+  if (STATE.capitalMethod === "grille") {
+    keys.push("1311");
+  } else if (STATE.capitalMethod === "import") {
+    const src = STATE.capitalSource || "";
+    if (/Connect Value/i.test(src)) keys.push("1819");
+    else if (/Autre compagnie/i.test(src)) keys.push("1360", "1361");
+    else if (/Premier risque/i.test(src)) keys.push("1348");
+    else keys.push("1311");
+  }
+
+  // Inspection Risk Control Consultant
+  if (STATE.capital > 15_000_000 || STATE.niveaux > 10) keys.push("1310");
+
+  return [...new Set(keys)].filter(k => CFG.clausier[k]);
 }
 
 /* =========================================================================
@@ -1400,11 +1858,7 @@ function exportPDF() {
   const ACCENT = [237, 137, 54];
 
   const totalHT = STATE.primeProperty + STATE.primeLiability + STATE.primeAccidents + STATE.primePj;
-  const totalTaxes =
-      STATE.primeProperty * CFG.taxes.incendie
-    + (STATE.liabActive ? STATE.primeLiability * CFG.taxes.rc : 0)
-    + (STATE.accActive ? STATE.primeAccidents * CFG.taxes.accidents : 0)
-    + (STATE.pjActive ? STATE.primePj * CFG.taxes.pj : 0);
+  const totalTaxes = calcTaxes();
   const totalTTC = Math.round(totalHT + totalTaxes);
   const dateNow = new Date();
   const dateF = dateNow.toLocaleDateString("fr-BE", { day: "2-digit", month: "long", year: "numeric" });
@@ -1590,13 +2044,23 @@ function exportPDF() {
   // ===== Section : Tableau financier =====
   sectionLabel("Détail des primes");
   const body = [];
+  const propertyIncendie = STATE.primeProperty - (STATE.primePjBuilding || 0);
   body.push([
     "Incendie Building",
     `${eur(STATE.capital)} × ${(STATE.tauxApplique*1000).toFixed(3)} ‰`,
-    eur(STATE.primeProperty),
+    eur(propertyIncendie),
     `${(CFG.taxes.incendie * 100).toFixed(2)} %`,
-    eur(Math.round(STATE.primeProperty * (1 + CFG.taxes.incendie)))
+    eur(Math.round(propertyIncendie * (1 + CFG.taxes.incendie)))
   ]);
+  if (STATE.primePjBuilding) {
+    body.push([
+      "Protection juridique bâtiment",
+      STATE.capital >= CFG.property.options.pjBuilding.seuilCapital ? "0,030 ‰" : "0,050 ‰",
+      eur(STATE.primePjBuilding),
+      `${(CFG.taxes.pj * 100).toFixed(2)} %`,
+      eur(Math.round(STATE.primePjBuilding * (1 + CFG.taxes.pj)))
+    ]);
+  }
   if (STATE.liabActive && STATE.primeLiability) {
     body.push([
       "RC Copropriété",
@@ -1696,6 +2160,23 @@ function exportPDF() {
     y += 4;
   }
 
+  // ===== Contacts VIVIUM =====
+  if (y > PAGE_H - 60) { doc.addPage(); addPageHeader(); y = 22; }
+  sectionLabel("Faire valider la proposition chez VIVIUM");
+  CFG.contacts.forEach(c => {
+    if (y > PAGE_H - 25) { doc.addPage(); addPageHeader(); y = 22; }
+    setColor(NAVY);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8);
+    doc.text(`${c.nom}`, MARGIN, y);
+    doc.setFont("helvetica", "normal");
+    setColor(GREY_TEXT);
+    doc.setFontSize(7.5);
+    doc.text(`${c.role}  ·  ${c.email}  ·  ${c.tel}`, MARGIN + 42, y);
+    y += 4.5;
+  });
+  y += 4;
+
   // ===== Mentions légales en pied =====
   if (y > PAGE_H - 50) { doc.addPage(); addPageHeader(); y = 22; }
   y = Math.max(y, PAGE_H - 50);
@@ -1708,8 +2189,8 @@ function exportPDF() {
   doc.setFont("helvetica", "normal");
   const mentions = [
     `Cette estimation est indicative et n'engage pas VIVIUM. La souscription officielle doit être réalisée via Connect Value VIVIUM. Le numéro de flotte BE STRONGER ${CFG.flotte} doit être mentionné sur chaque demande d'assurance. Accord spécial de coopération BE STRONGER ↔ VIVIUM signé le 06/03/2026.`,
-    `Clauses applicables : ${Object.values(CFG.clauses).join(", ")}.`,
-    `Taxes et cotisations appliquées : ${(CFG.taxes.incendie*100).toFixed(2).replace(".", ",")} % sur incendie (taxe 9,25 % + cotisation INAMI 6,56 %), ${(CFG.taxes.rc*100).toFixed(2).replace(".", ",")} % sur RC et protection juridique, ${(CFG.taxes.accidents*100).toFixed(2).replace(".", ",")} % sur accidents vie privée. Configuration tarifaire version ${CFG.version}.`
+    `Clauses reprises au contrat : ${clausesApplicables().map(k => CFG.clausier[k].num).join(", ")}. Conditions générales VIVIUM Immeuble (293)${STATE.liabActive ? ", VIVIUM Business Liability (594)" : ""}${STATE.accActive ? ", VIVIUM Assurance collective (523)" : ""}${STATE.pjActive ? ", ARCES protection juridique copropriété" : ""}.`,
+    `Taxes appliquées : incendie ${pct(CFG.taxes.incendie)} (taxe annuelle sur les opérations d'assurance ${pct(CFG.taxeAssurance)} depuis le 01/07/2026 + cotisation INAMI ${pct(CFG.cotisationInami)}), protection juridique ${pct(CFG.taxes.pj)}, RC copropriété ${pct(CFG.taxes.rc)}, accidents vie privée ${pct(CFG.taxes.accidents)}. Configuration tarifaire version ${CFG.version}.`
   ];
   mentions.forEach(m => {
     const lines = doc.splitTextToSize(m, PAGE_W - 2*MARGIN);
