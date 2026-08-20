@@ -1317,7 +1317,7 @@ function renderDocs() {
       <span>
         <span class="titre">${d.titre}</span>
         <span class="detail">${d.detail}</span>
-        ${d.confidentiel ? `<span class="conf">USAGE INTERNE DAP — NE PAS DIFFUSER AU CLIENT</span>` : ""}
+        ${d.confidentiel ? `<span class="conf">USAGE INTERNE DAP — NE PAS DIFFUSER AU CLIENT</span>` : ""}${d.externe ? `<span class="conf" style="background:var(--blue-soft); color:var(--navy); margin-left:6px;">🔒 CONNEXION MICROSOFT DAP REQUISE</span>` : ""}
       </span>
     </a>`).join("");
 }

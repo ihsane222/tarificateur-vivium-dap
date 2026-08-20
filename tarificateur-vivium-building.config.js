@@ -7,7 +7,7 @@
  * Ne pas toucher au HTML. Incrémenter "version" à chaque révision.
  */
 const VIVIUM_CONFIG = {
-  version: "2026-08-19.2",
+  version: "2026-08-20.1",
   flotte: "800032",
   // Souscription incendie dédiée DAP (source : fiche Vivium guide courtier)
   contactHorsScope: "henri.marroy@vivium.be",
@@ -51,21 +51,23 @@ const VIVIUM_CONFIG = {
   documents: [
     {
       titre: "Accord spécial de coopération « Building » — V4",
-      detail: "BE STRONGER ↔ VIVIUM, signé le 06/03/2026. Document en vigueur : il annule et remplace toutes les versions précédentes.",
-      // ⚠️ Confidentiel (commissions 27 %/20 %, cibles de production, engagement S/P).
-      // Ne pas servir depuis outils.dap.be ni depuis le repo GitHub public.
-      // Renseigner l'URL SharePoint DAP puis passer disponible à true.
-      fichier: null,
-      disponible: false,
+      detail: "BE STRONGER ↔ VIVIUM, signé le 06/03/2026. Document en vigueur : il annule et remplace toutes les versions précédentes. Connexion Microsoft DAP requise.",
+      // Confidentiel (commissions 27 %/20 %, cibles de production, engagement S/P) :
+      // servi depuis OneDrive DAP, jamais depuis outils.dap.be ni le repo public.
+      // Accès réservé aux personnes de Degauquier & Partners disposant du lien.
+      fichier: "https://degauquier-my.sharepoint.com/personal/ife_dap_be/Documents/Formation%20interne%20BS%20DAP%20SO/Fiches%20BeStronger/Accord-BE-STRONGER-VIVIUM-Building-V4-20260306.pdf",
+      disponible: true,
+      externe: true,
       icone: "📕",
       confidentiel: true
     },
     {
       titre: "Clausier « Clauses IMMO PACK by BE STRONGER »",
-      detail: "Texte intégral des clauses 1354, 1420, 1820, 1829-1830 (Immo Pack), 1764-1765, 1051, 1310, 1311, 1348, 1819 et franchises. Version consultable + original .docx en téléchargement.",
-      // Idem : hébergement SharePoint à trancher avant publication.
-      fichier: null,
-      disponible: false,
+      detail: "Texte intégral des clauses 1354, 1420, 1820, 1829-1830 (Immo Pack), 1764-1765, 1051, 1310, 1311, 1348, 1819 et franchises.",
+      // Idem : hébergé sur OneDrive DAP.
+      fichier: "https://degauquier-my.sharepoint.com/personal/ife_dap_be/Documents/Formation%20interne%20BS%20DAP%20SO/Fiches%20BeStronger/Clausier-BE-STRONGER-Immo-Pack-original.docx",
+      disponible: true,
+      externe: true,
       icone: "📘",
       confidentiel: true
     },
