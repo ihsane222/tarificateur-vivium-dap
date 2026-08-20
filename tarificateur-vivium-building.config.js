@@ -7,7 +7,7 @@
  * Ne pas toucher au HTML. Incrémenter "version" à chaque révision.
  */
 const VIVIUM_CONFIG = {
-  version: "2026-08-20.1",
+  version: "2026-08-20.2",
   flotte: "800032",
   // Souscription incendie dédiée DAP (source : fiche Vivium guide courtier)
   contactHorsScope: "henri.marroy@vivium.be",
@@ -63,11 +63,12 @@ const VIVIUM_CONFIG = {
     },
     {
       titre: "Clausier « Clauses IMMO PACK by BE STRONGER »",
-      detail: "Texte intégral des clauses 1354, 1420, 1820, 1829-1830 (Immo Pack), 1764-1765, 1051, 1310, 1311, 1348, 1819 et franchises.",
-      // Idem : hébergé sur OneDrive DAP.
-      fichier: "https://degauquier-my.sharepoint.com/personal/ife_dap_be/Documents/Formation%20interne%20BS%20DAP%20SO/Fiches%20BeStronger/Clausier-BE-STRONGER-Immo-Pack-original.docx",
+      detail: "Texte intégral des clauses 1354, 1420, 1820, 1829-1830 (Immo Pack), 1764-1765, 1051, 1310, 1311, 1348, 1819 et franchises. Consultable directement ; l'original .docx est lié en haut de page.",
+      // Version consultable servie par outils.dap.be (texte de clause repris
+      // tel quel dans les conditions particulières du client). L'original .docx
+      // reste sur OneDrive DAP, lié depuis l'en-tête de la page.
+      fichier: "clausier-be-stronger.html",
       disponible: true,
-      externe: true,
       icone: "📘",
       confidentiel: true
     },
