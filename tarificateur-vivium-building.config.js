@@ -7,14 +7,14 @@
  * Ne pas toucher au HTML. Incrémenter "version" à chaque révision.
  */
 const VIVIUM_CONFIG = {
-  version: "2026-08-20.2",
+  version: "2026-09-03.1",
   flotte: "800032",
   // Souscription incendie dédiée DAP (source : fiche Vivium guide courtier)
   contactHorsScope: "henri.marroy@vivium.be",
 
   /* ---------------------------------------------------------------------
      CONTACTS VIVIUM — canal direct communiqué par Nelly Van de Pontsele
-     (mail Guillaume Sanders / Nelly, 19/08/2026)
+     (mails du 19/08/2026 et du 03/09/2026)
   --------------------------------------------------------------------- */
   contacts: [
     {
@@ -23,6 +23,13 @@ const VIVIUM_CONFIG = {
       email: "henri.marroy@vivium.be",
       tel: "02/406.85.62",
       primaire: true
+    },
+    {
+      nom: "Eve Hupe",
+      role: "Souscription copropriétés — contact n° 2",
+      detail: "Underwriter PE/KO — Small Companies · Business Operations Non-Life",
+      email: "Eve.Hupe@pvgroup.be",
+      tel: "02/406.35.11"
     },
     {
       nom: "Cécile Vandenborre",
